@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: "sqlite:////app/data/smartdesk.db"
-      JWT_SECRET_KEY: "troque-essa-chave-em-producao"
+      JWT_SECRET_KEY: "chave-em-producao"
       CORS_ORIGINS: "*"
     volumes:
       - smartdesk_data:/app/data
