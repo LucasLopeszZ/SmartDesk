@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>SmartDesk — Área do usuário</title>
+<link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+
+<header>
+    <h1>SmartDesk</h1>
+    <div>
+        <span class="usuario-logado" id="nome-usuario"></span>
+        <button class="sair" id="btn-sair">Sair</button>
+    </div>
+</header>
+
+<main>
+    <!-- ================= AÇÕES DE REPARO ================= -->
+    <section class="card">
+        <h2>Reparo</h2>
+        <div class="grid-botoes">
+            <button class="botao-acao" data-tipo="reiniciar">
+                Reiniciar computador
+                <small>Reinicia a máquina agora</small>
+            </button>
+            <button class="botao-acao" data-tipo="atualizacao">
+                Verificar atualizações
+                <small>Checa o Windows Update</small>
+            </button>
+            <button class="botao-acao" data-tipo="reparo-sistema">
+                Reparo do sistema
+                <small>Executa verificação (SFC)</small>
+            </button>
+            <button class="botao-acao" data-tipo="correcao-imagem">
+                Correção de imagem
+                <small>Executa DISM</small>
+            </button>
+            <button class="botao-acao" data-tipo="info-sistema">
+                Informações do sistema
+                <small>Mostra dados da máquina</small>
+            </button>
+        </div>
+    </section>
+
+    <!-- ================= ABRIR CHAMADO ================= -->
+    <section class="card">
+        <h2>Abrir chamado</h2>
+        <form class="form-inline" id="form-chamado">
+            <input id="titulo" placeholder="Título do problema" required>
+            <select id="categoria" required>
+                <option value="">Categoria</option>
+                <option value="hardware">Hardware</option>
+                <option value="impressora">Impressora</option>
+                <option value="rede">Rede</option>
+                <option value="sistema">Sistema</option>
+            </select>
+            <input id="descricao" placeholder="Descrição (opcional)">
+            <button type="submit">Abrir</button>
+        </form>
+        <div id="lista-chamados"></div>
+    </section>
+
+    <!-- ================= HISTÓRICO ================= -->
+    <section class="card">
+        <h2>Histórico de procedimentos</h2>
+        <table>
+            <thead><tr><th>Ação</th><th>Resultado</th><th>Quando</th></tr></thead>
+            <tbody id="tabela-historico"></tbody>
+        </table>
+    </section>
+</main>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="../shared/api.js"></script>
+<script src="../shared/chat.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
