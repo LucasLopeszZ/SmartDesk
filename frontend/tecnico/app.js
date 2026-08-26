@@ -2,10 +2,22 @@
 if (!Sessao.estaLogado()) window.location.href = '../login.html'
 const usuarioLogado = Sessao.usuario()
 document.getElementById('nome-usuario').textContent = usuarioLogado.nome
-document.getElementById('btn-sair').addEventListener('click', () => {
-  Sessao.limpar()
-  window.location.href = '../login.html'
-})
+
+let statusAtual = ''
+
+function mostrarPagina(pagina, el) {
+  document.querySelectorAll('.menu a').forEach((a) => a.classList.remove('active'))
+  if (el) el.classList.add('active')
+
+  const tpl = document.getElementById('tpl-' + pagina)
+  const conteudo = document.getElementById('main-content')
+  conteudo.innerHTML = ''
+  conteudo.appendChild(tpl.content.cloneNode(true))
+
+  if (pagina === 'maquinas') carregarMaquinas()
+  if (pagina === 'chamados') carregarChamados()
+  if (pagina === 'relatorio') carregarRelatorio()
+}
 
 // ---- máquinas ----
 async function carregarMaquinas() {
@@ -23,50 +35,27 @@ async function carregarMaquinas() {
       <td>${m.maquina || '—'}</td>
       <td>${m.chamados_abertos}</td>
       <td>${m.ultimo_procedimento ? new Date(m.ultimo_procedimento.executado_em).toLocaleString('pt-BR') : '—'}</td>
-      <td><button class="botao-acao" style="padding:6px 12px" onclick="abrirChatCom(${m.usuario_id}, '${m.nome}')">Conversar</button></td>
+      <td><button class="btn-entrar" style="padding:8px 14px" onclick="conversarCom(${m.usuario_id}, '${m.nome}')">Conversar</button></td>
     </tr>
   `).join('')
 }
 
-function abrirChatCom(usuarioId, nome) {
-  // remove o widget anterior (se já tinha um chat aberto com outra pessoa)
-  const antigo = document.getElementById('chat-widget')
-  if (antigo) antigo.remove()
+function conversarCom(usuarioId, nome) {
   iniciarChat({ destinatarioId: usuarioId, destinatarioNome: nome })
-  document.getElementById('chat-painel').classList.add('aberto')
-}
-
-// ---- relatório (gráfico de barras por categoria) ----
-async function carregarRelatorio() {
-  const container = document.getElementById('grafico-categorias')
-  const dados = await api('/relatorios/categorias')
-  const categorias = Object.keys(dados)
-
-  if (categorias.length === 0) {
-    container.innerHTML = '<p class="vazio">Sem dados ainda.</p>'
-    return
-  }
-
-  const maiorValor = Math.max(...Object.values(dados))
-  const cores = { hardware: '#ff4c4c', impressora: '#17a2b8', rede: '#0f75bc', sistema: '#16c35b' }
-
-  container.innerHTML = categorias.map((cat) => {
-    const total = dados[cat]
-    const altura = Math.max(20, (total / maiorValor) * 160)
-    return `
-      <div style="width:90px; text-align:center;">
-        <div style="height:${altura}px; background:${cores[cat] || '#888'}; color:white; font-weight:bold; display:flex; align-items:flex-start; justify-content:center; padding-top:6px; border-radius: 4px 4px 0 0;">${total}</div>
-        <span style="font-size:13px;">${cat}</span>
-      </div>
-    `
-  }).join('')
+  toggleChat()
 }
 
 // ---- chamados ----
+function filtrarStatus(status, botao) {
+  statusAtual = status
+  document.querySelectorAll('.tabs button').forEach((b) => b.classList.remove('active'))
+  botao.classList.add('active')
+  carregarChamados()
+}
+
 async function carregarChamados() {
   const tbody = document.getElementById('tabela-chamados')
-  const status = document.getElementById('filtro-status').value
-  const query = status ? `?status=${status}` : ''
+  const query = statusAtual ? `?status=${statusAtual}` : ''
   const chamados = await api(`/chamados${query}`)
 
   if (chamados.length === 0) {
@@ -98,16 +87,38 @@ async function atualizarStatus(chamadoId, novoStatus) {
   if (!novoStatus) return
   try {
     await api(`/chamados/${chamadoId}`, { method: 'PUT', body: { status: novoStatus } })
+    toast('✅ Status atualizado.')
     await carregarChamados()
-    await carregarMaquinas()
   } catch (e) {
-    alert('Erro ao atualizar: ' + e.message)
+    toast('⚠️ ' + e.message)
   }
 }
 
-document.getElementById('btn-filtrar').addEventListener('click', carregarChamados)
+// ---- relatório ----
+async function carregarRelatorio() {
+  const container = document.getElementById('grafico-categorias')
+  const dados = await api('/relatorios/categorias')
+  const categorias = Object.keys(dados)
 
-// ---- carrega tudo ao abrir a página ----
-carregarMaquinas()
-carregarRelatorio()
-carregarChamados()
+  if (categorias.length === 0) {
+    container.innerHTML = '<p class="vazio">Sem dados ainda.</p>'
+    return
+  }
+
+  const maiorValor = Math.max(...Object.values(dados))
+  const cores = { hardware: '#ff4c4c', impressora: '#17a2b8', rede: '#0f75bc', sistema: '#16c35b' }
+
+  container.innerHTML = categorias.map((cat) => {
+    const total = dados[cat]
+    const altura = Math.max(30, (total / maiorValor) * 220)
+    return `
+      <div class="bar">
+        <div class="bar-fill" style="height:${altura}px; background:${cores[cat] || '#888'}">${total}</div>
+        <span class="bar-label">${cat}</span>
+      </div>
+    `
+  }).join('')
+}
+
+// ---- página inicial ao abrir ----
+mostrarPagina('maquinas', document.getElementById('nav-maquinas'))

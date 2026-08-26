@@ -1,18 +1,8 @@
-// ============================================================
-// Tela do usuário. Três blocos: proteção de rota, ações de reparo
-// + chamados + histórico, e o chat.
-// ============================================================
-
-// ---- proteção de rota: sem login, não entra aqui ----
+// ---- proteção de rota ----
 if (!Sessao.estaLogado()) window.location.href = '../login.html'
 const usuarioLogado = Sessao.usuario()
 document.getElementById('nome-usuario').textContent = usuarioLogado.nome
-document.getElementById('btn-sair').addEventListener('click', () => {
-  Sessao.limpar()
-  window.location.href = '../login.html'
-})
 
-// ---- rótulos amigáveis pros tipos de ação (usados no histórico) ----
 const NOMES_ACAO = {
   reiniciar: 'Reiniciar computador',
   atualizacao: 'Verificar atualizações',
@@ -21,21 +11,37 @@ const NOMES_ACAO = {
   'info-sistema': 'Informações do sistema'
 }
 
-// ---- botões de reparo ----
-// IMPORTANTE: aqui no navegador isso só REGISTRA a ação no histórico —
-// quem de fato executa o comando no Windows é o agente local (app
-// Electron). Essa tela web serve pra ver e simular o fluxo.
-document.querySelectorAll('.botao-acao').forEach((botao) => {
-  botao.addEventListener('click', async () => {
-    const tipo = botao.dataset.tipo
-    try {
-      await api('/procedimentos', { method: 'POST', body: { tipo, resultado: 'sucesso' } })
-      await carregarHistorico()
-    } catch (e) {
-      alert('Erro ao registrar ação: ' + e.message)
-    }
+// ---- troca de página, igual ao showPage() do app original ----
+function mostrarPagina(pagina, el) {
+  document.querySelectorAll('.menu a').forEach((a) => a.classList.remove('active'))
+  if (el) el.classList.add('active')
+
+  const tpl = document.getElementById('tpl-' + pagina)
+  const conteudo = document.getElementById('main-content')
+  conteudo.innerHTML = ''
+  conteudo.appendChild(tpl.content.cloneNode(true))
+
+  if (pagina === 'inicio') ativarBotoesReparo()
+  if (pagina === 'chamados') ativarFormularioChamado()
+  if (pagina === 'historico') carregarHistorico()
+}
+
+// ---- ações de reparo ----
+// Aqui no navegador isso só REGISTRA a ação no histórico — quem executa
+// o comando de verdade no Windows é o agente local (app Electron).
+function ativarBotoesReparo() {
+  document.querySelectorAll('[data-tipo]').forEach((botao) => {
+    botao.addEventListener('click', async () => {
+      const tipo = botao.dataset.tipo
+      try {
+        await api('/procedimentos', { method: 'POST', body: { tipo, resultado: 'sucesso' } })
+        toast(`✅ ${NOMES_ACAO[tipo]} registrado com sucesso.`)
+      } catch (e) {
+        toast('⚠️ ' + e.message)
+      }
+    })
   })
-})
+}
 
 async function carregarHistorico() {
   const tbody = document.getElementById('tabela-historico')
@@ -57,24 +63,28 @@ async function carregarHistorico() {
   }
 }
 
-// ---- abrir chamado ----
-document.getElementById('form-chamado').addEventListener('submit', async (evento) => {
-  evento.preventDefault()
-  try {
-    await api('/chamados', {
-      method: 'POST',
-      body: {
-        titulo: document.getElementById('titulo').value,
-        categoria: document.getElementById('categoria').value,
-        descricao: document.getElementById('descricao').value || undefined
-      }
-    })
-    document.getElementById('form-chamado').reset()
-    await carregarChamados()
-  } catch (e) {
-    alert('Erro ao abrir chamado: ' + e.message)
-  }
-})
+// ---- chamados ----
+function ativarFormularioChamado() {
+  carregarChamados()
+  document.getElementById('form-chamado').addEventListener('submit', async (evento) => {
+    evento.preventDefault()
+    try {
+      await api('/chamados', {
+        method: 'POST',
+        body: {
+          titulo: document.getElementById('titulo').value,
+          categoria: document.getElementById('categoria').value,
+          descricao: document.getElementById('descricao').value || undefined
+        }
+      })
+      document.getElementById('form-chamado').reset()
+      toast('✅ Chamado aberto com sucesso.')
+      await carregarChamados()
+    } catch (e) {
+      toast('⚠️ ' + e.message)
+    }
+  })
+}
 
 async function carregarChamados() {
   const container = document.getElementById('lista-chamados')
@@ -101,16 +111,9 @@ async function carregarChamados() {
 }
 
 // ---- chat com o técnico ----
-async function iniciarChatComTecnico() {
-  try {
-    const tecnico = await api('/chat/tecnico-padrao')
-    iniciarChat({ destinatarioId: tecnico.id, destinatarioNome: tecnico.nome })
-  } catch (e) {
-    console.warn('Chat indisponível:', e.message)
-  }
-}
+api('/chat/tecnico-padrao')
+  .then((tecnico) => iniciarChat({ destinatarioId: tecnico.id, destinatarioNome: tecnico.nome }))
+  .catch((e) => console.warn('Chat indisponível:', e.message))
 
-// ---- carrega tudo ao abrir a página ----
-carregarHistorico()
-carregarChamados()
-iniciarChatComTecnico()
+// ---- página inicial ao abrir ----
+mostrarPagina('inicio', document.getElementById('nav-inicio'))

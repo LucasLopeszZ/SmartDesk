@@ -2,56 +2,64 @@
 <html lang="pt-br">
 <head>
 <meta charset="UTF-8">
-<title>SmartDesk — Painel técnico</title>
+<title>SmartDesk — Técnico</title>
 <link rel="stylesheet" href="../shared/style.css">
 </head>
 <body>
 
-<header>
-    <h1>SmartDesk — Técnico</h1>
-    <div>
-        <span class="usuario-logado" id="nome-usuario"></span>
-        <button class="sair" id="btn-sair">Sair</button>
-    </div>
-</header>
-
-<main>
-    <!-- ================= MÁQUINAS ================= -->
-    <section class="card">
-        <h2>Máquinas</h2>
-        <table>
-            <thead><tr><th>Usuário</th><th>Máquina</th><th>Chamados abertos</th><th>Último procedimento</th><th>Conversar</th></tr></thead>
-            <tbody id="tabela-maquinas"></tbody>
-        </table>
-    </section>
-
-    <!-- ================= RELATÓRIO ================= -->
-    <section class="card">
-        <h2>Chamados por categoria</h2>
-        <div id="grafico-categorias" class="bars" style="display:flex; justify-content:space-around; align-items:flex-end; height:200px;"></div>
-    </section>
-
-    <!-- ================= CHAMADOS ================= -->
-    <section class="card">
-        <h2>Chamados</h2>
-        <div class="form-inline">
-            <select id="filtro-status">
-                <option value="">Todos os status</option>
-                <option value="pendente">Pendente</option>
-                <option value="andamento">Em andamento</option>
-                <option value="resolvido">Resolvido</option>
-            </select>
-            <button id="btn-filtrar">Filtrar</button>
+<div class="app">
+    <div class="sidebar">
+        <div>
+            <img src="../shared/img/logo.png" onerror="this.style.display='none'">
+            <div class="usuario-logado" id="nome-usuario"></div>
+            <div class="menu">
+                <a id="nav-maquinas" onclick="mostrarPagina('maquinas', this)">MÁQUINAS</a>
+                <a id="nav-chamados" onclick="mostrarPagina('chamados', this)">CHAMADOS</a>
+                <a id="nav-relatorio" onclick="mostrarPagina('relatorio', this)">RELATÓRIO</a>
+                <a onclick="Sessao.limpar(); window.location.href='../login.html'">SAIR</a>
+            </div>
         </div>
-        <table>
-            <thead><tr><th>#</th><th>Título</th><th>Usuário</th><th>Máquina</th><th>Categoria</th><th>Status</th><th>Ação</th></tr></thead>
-            <tbody id="tabela-chamados"></tbody>
-        </table>
-    </section>
-</main>
+        <div class="rodape">🎧 Selecione uma máquina para conversar</div>
+    </div>
+
+    <div class="content" id="main-content"></div>
+</div>
+
+<div id="toast"></div>
+
+<!-- ================= MÁQUINAS ================= -->
+<template id="tpl-maquinas">
+    <table>
+        <thead><tr><th>Usuário</th><th>Máquina</th><th>Chamados abertos</th><th>Último procedimento</th><th></th></tr></thead>
+        <tbody id="tabela-maquinas"></tbody>
+    </table>
+</template>
+
+<!-- ================= CHAMADOS ================= -->
+<template id="tpl-chamados">
+    <div class="tabs">
+        <button class="active" data-status="" onclick="filtrarStatus('', this)">Todos</button>
+        <button data-status="pendente" onclick="filtrarStatus('pendente', this)">Pendente</button>
+        <button data-status="andamento" onclick="filtrarStatus('andamento', this)">Em andamento</button>
+        <button data-status="resolvido" onclick="filtrarStatus('resolvido', this)">Resolvido</button>
+    </div>
+    <table>
+        <thead><tr><th>#</th><th>Título</th><th>Usuário</th><th>Máquina</th><th>Categoria</th><th>Status</th><th>Ação</th></tr></thead>
+        <tbody id="tabela-chamados"></tbody>
+    </table>
+</template>
+
+<!-- ================= RELATÓRIO ================= -->
+<template id="tpl-relatorio">
+    <div class="chart">
+        <h2>Chamados por Categoria</h2>
+        <div class="bars" id="grafico-categorias"></div>
+    </div>
+</template>
 
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <script src="../shared/api.js"></script>
+<script src="../shared/toast.js"></script>
 <script src="../shared/chat.js"></script>
 <script src="app.js"></script>
 </body>

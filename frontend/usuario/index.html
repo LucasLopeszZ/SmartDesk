@@ -2,77 +2,98 @@
 <html lang="pt-br">
 <head>
 <meta charset="UTF-8">
-<title>SmartDesk — Área do usuário</title>
+<title>SmartDesk</title>
 <link rel="stylesheet" href="../shared/style.css">
 </head>
 <body>
 
-<header>
-    <h1>SmartDesk</h1>
-    <div>
-        <span class="usuario-logado" id="nome-usuario"></span>
-        <button class="sair" id="btn-sair">Sair</button>
-    </div>
-</header>
-
-<main>
-    <!-- ================= AÇÕES DE REPARO ================= -->
-    <section class="card">
-        <h2>Reparo</h2>
-        <div class="grid-botoes">
-            <button class="botao-acao" data-tipo="reiniciar">
-                Reiniciar computador
-                <small>Reinicia a máquina agora</small>
-            </button>
-            <button class="botao-acao" data-tipo="atualizacao">
-                Verificar atualizações
-                <small>Checa o Windows Update</small>
-            </button>
-            <button class="botao-acao" data-tipo="reparo-sistema">
-                Reparo do sistema
-                <small>Executa verificação (SFC)</small>
-            </button>
-            <button class="botao-acao" data-tipo="correcao-imagem">
-                Correção de imagem
-                <small>Executa DISM</small>
-            </button>
-            <button class="botao-acao" data-tipo="info-sistema">
-                Informações do sistema
-                <small>Mostra dados da máquina</small>
-            </button>
+<div class="app">
+    <div class="sidebar">
+        <div>
+            <img src="../shared/img/logo.png" onerror="this.style.display='none'">
+            <div class="usuario-logado" id="nome-usuario"></div>
+            <div class="menu">
+                <a id="nav-inicio" onclick="mostrarPagina('inicio', this)">INÍCIO</a>
+                <a id="nav-chamados" onclick="mostrarPagina('chamados', this)">CHAMADOS</a>
+                <a id="nav-historico" onclick="mostrarPagina('historico', this)">HISTÓRICO</a>
+                <a onclick="Sessao.limpar(); window.location.href='../login.html'">SAIR</a>
+            </div>
         </div>
-    </section>
+        <div class="rodape" onclick="toggleChat()">🎧 CONTATO COM SUPORTE</div>
+    </div>
 
-    <!-- ================= ABRIR CHAMADO ================= -->
-    <section class="card">
-        <h2>Abrir chamado</h2>
-        <form class="form-inline" id="form-chamado">
-            <input id="titulo" placeholder="Título do problema" required>
-            <select id="categoria" required>
-                <option value="">Categoria</option>
-                <option value="hardware">Hardware</option>
-                <option value="impressora">Impressora</option>
-                <option value="rede">Rede</option>
-                <option value="sistema">Sistema</option>
-            </select>
-            <input id="descricao" placeholder="Descrição (opcional)">
-            <button type="submit">Abrir</button>
-        </form>
-        <div id="lista-chamados"></div>
-    </section>
+    <div class="content" id="main-content"></div>
+</div>
 
-    <!-- ================= HISTÓRICO ================= -->
-    <section class="card">
-        <h2>Histórico de procedimentos</h2>
-        <table>
-            <thead><tr><th>Ação</th><th>Resultado</th><th>Quando</th></tr></thead>
-            <tbody id="tabela-historico"></tbody>
-        </table>
-    </section>
-</main>
+<div id="toast"></div>
+
+<!-- ================= INÍCIO (ações de reparo) ================= -->
+<template id="tpl-inicio">
+    <div class="card">
+        <div>
+            <h3>1 - Reiniciar CPU</h3>
+            <p>Reinicia o sistema para correção de problemas.</p>
+        </div>
+        <button class="btn-entrar" data-tipo="reiniciar">Entrar</button>
+    </div>
+    <div class="card">
+        <div>
+            <h3>2 - Atualização de Sistema</h3>
+            <p>Verifica se o Windows está desatualizado.</p>
+        </div>
+        <button class="btn-entrar" data-tipo="atualizacao">Entrar</button>
+    </div>
+    <div class="card">
+        <div>
+            <h3>3 - Reparo do Sistema</h3>
+            <p>Procura arquivos importantes do sistema corrompidos ou apagados e tenta substituí-los automaticamente.</p>
+        </div>
+        <button class="btn-entrar" data-tipo="reparo-sistema">Entrar</button>
+    </div>
+    <div class="card">
+        <div>
+            <h3>4 - Correção de imagem</h3>
+            <p>Se o reparo normal não resolveu, corrige problemas mais graves na base do Windows.</p>
+        </div>
+        <button class="btn-entrar" data-tipo="correcao-imagem">Entrar</button>
+    </div>
+    <div class="card">
+        <div>
+            <h3>5 - Informações do sistema</h3>
+            <p>Mostra versão do Windows, memória RAM, processador e tipo de sistema.</p>
+        </div>
+        <button class="btn-entrar" data-tipo="info-sistema">Entrar</button>
+    </div>
+</template>
+
+<!-- ================= CHAMADOS ================= -->
+<template id="tpl-chamados">
+    <form class="form-inline" id="form-chamado">
+        <input id="titulo" placeholder="Título do problema" required>
+        <select id="categoria" required>
+            <option value="">Categoria</option>
+            <option value="hardware">Hardware</option>
+            <option value="impressora">Impressora</option>
+            <option value="rede">Rede</option>
+            <option value="sistema">Sistema</option>
+        </select>
+        <input id="descricao" placeholder="Descrição (opcional)">
+        <button class="btn-entrar" type="submit">Abrir chamado</button>
+    </form>
+    <div id="lista-chamados"></div>
+</template>
+
+<!-- ================= HISTÓRICO ================= -->
+<template id="tpl-historico">
+    <table>
+        <thead><tr><th>Ação</th><th>Resultado</th><th>Quando</th></tr></thead>
+        <tbody id="tabela-historico"></tbody>
+    </table>
+</template>
 
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <script src="../shared/api.js"></script>
+<script src="../shared/toast.js"></script>
 <script src="../shared/chat.js"></script>
 <script src="app.js"></script>
 </body>
