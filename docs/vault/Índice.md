@@ -1,6 +1,13 @@
 ---
-tags: [smartdesk, arquitetura]
+tags: [smartdesk, indice]
 ---
+
+# SmartDesk — Índice
+
+Vault de documentação do projeto SmartDesk (trabalho do curso técnico de ADS).
+Abra esta pasta inteira no Obsidian ("Abrir pasta como vault") — os links
+`[[assim]]` conectam as notas e formam o grafo (Ver → Grafo, no menu lateral).
+
 ## Visão geral
 - [[Arquitetura]] — como as peças se conectam
 - [[Backend-Python]] — API Flask, banco, autenticação
