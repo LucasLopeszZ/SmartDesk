@@ -27,43 +27,10 @@
 
 <div id="toast"></div>
 
-<!-- ================= INÍCIO (ações de reparo) ================= -->
+<!-- ================= INÍCIO (ações de reparo, com abas por categoria) ================= -->
 <template id="tpl-inicio">
-    <div class="card">
-        <div>
-            <h3>1 - Reiniciar CPU</h3>
-            <p>Reinicia o sistema para correção de problemas.</p>
-        </div>
-        <button class="btn-entrar" data-tipo="reiniciar">Entrar</button>
-    </div>
-    <div class="card">
-        <div>
-            <h3>2 - Atualização de Sistema</h3>
-            <p>Verifica se o Windows está desatualizado.</p>
-        </div>
-        <button class="btn-entrar" data-tipo="atualizacao">Entrar</button>
-    </div>
-    <div class="card">
-        <div>
-            <h3>3 - Reparo do Sistema</h3>
-            <p>Procura arquivos importantes do sistema corrompidos ou apagados e tenta substituí-los automaticamente.</p>
-        </div>
-        <button class="btn-entrar" data-tipo="reparo-sistema">Entrar</button>
-    </div>
-    <div class="card">
-        <div>
-            <h3>4 - Correção de imagem</h3>
-            <p>Se o reparo normal não resolveu, corrige problemas mais graves na base do Windows.</p>
-        </div>
-        <button class="btn-entrar" data-tipo="correcao-imagem">Entrar</button>
-    </div>
-    <div class="card">
-        <div>
-            <h3>5 - Informações do sistema</h3>
-            <p>Mostra versão do Windows, memória RAM, processador e tipo de sistema.</p>
-        </div>
-        <button class="btn-entrar" data-tipo="info-sistema">Entrar</button>
-    </div>
+    <div class="tabs" id="tabs-reparo"></div>
+    <div id="cards-reparo"></div>
 </template>
 
 <!-- ================= CHAMADOS ================= -->
