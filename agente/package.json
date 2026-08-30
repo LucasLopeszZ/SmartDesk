@@ -1,0 +1,19 @@
+{
+  "name": "smartdesk-agente",
+  "version": "1.0.0",
+  "description": "Agente local do SmartDesk - executa reparos e conversa com a API Python",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.smartdesk.agente",
+    "productName": "SmartDesk Agente",
+    "win": { "target": "nsis", "icon": "logo.ico" }
+  }
+}

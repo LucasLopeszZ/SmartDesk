@@ -7,7 +7,7 @@ tags: [smartdesk, pendencias, tarefas]
 Ver também: [[Índice]] · [[Arquitetura]] · [[Chat-Tempo-Real]]
 
 ## Do MVP atual
-- [ ] Tela de cadastro de usuário/técnico (o endpoint já existe:
+- [x] Tela de cadastro de usuário/técnico (o endpoint já existe:
       `POST /api/auth/usuarios` — falta só o formulário)
 - [ ] Conectar o agente Electron de verdade na API Python (hoje ele ainda
       aponta pro backend Node antigo)

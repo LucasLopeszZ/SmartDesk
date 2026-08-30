@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>SmartDesk — Agente</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+body { background: #d9d9d9; }
+.app { display: flex; height: 100vh; }
+.sidebar { width: 220px; min-width: 220px; background: #0f4aa3; color: white; display: flex; flex-direction: column; justify-content: space-between; }
+.sidebar h2 { padding: 20px; }
+.sidebar .usuario-logado { padding: 0 20px 15px; font-size: 13px; opacity: 0.85; }
+.sidebar .rodape { padding: 20px; font-size: 13px; cursor: pointer; border-top: 1px solid rgba(255,255,255,0.2); }
+.sidebar .rodape:hover { background: #0c3d85; }
+.content { flex: 1; padding: 30px; overflow-y: auto; }
+.tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+.tabs button { padding: 10px 20px; border: none; background-color: #cfcfcf; cursor: pointer; }
+.tabs button.active { background-color: #b5b5b5; }
+.card { background: white; border: 1px solid #0f4aa3; padding: 20px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.card h3 { margin-bottom: 6px; }
+.card p { font-size: 14px; color: #444; }
+.badge-real { display: inline-block; font-size: 11px; background: #16c35b; color: white; padding: 2px 8px; border-radius: 10px; margin-left: 8px; }
+.btn-entrar { background: #0f4aa3; color: white; border: none; padding: 16px 20px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+.btn-entrar:hover { background: #0c3d85; }
+.btn-entrar:disabled { opacity: 0.6; cursor: wait; }
+#toast { position: fixed; bottom: 30px; left: 30px; background: #0f4aa3; color: white; padding: 14px 22px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity 0.3s; max-width: 500px; z-index: 999; }
+#toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="app">
+    <div class="sidebar">
+        <div>
+            <h2>SmartDesk</h2>
+            <div class="usuario-logado" id="nome-usuario"></div>
+        </div>
+        <div class="rodape" id="btn-sair">Sair</div>
+    </div>
+    <div class="content">
+        <div class="tabs" id="tabs-reparo"></div>
+        <div id="cards-reparo"></div>
+    </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
