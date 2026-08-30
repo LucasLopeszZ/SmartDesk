@@ -17,6 +17,7 @@ function mostrarPagina(pagina, el) {
   if (pagina === 'maquinas') carregarMaquinas()
   if (pagina === 'chamados') carregarChamados()
   if (pagina === 'relatorio') carregarRelatorio()
+  if (pagina === 'cadastro') ativarFormularioCadastro()
 }
 
 // ---- máquinas ----
@@ -118,6 +119,58 @@ async function carregarRelatorio() {
       </div>
     `
   }).join('')
+}
+
+// ---- cadastro de contas (só o técnico cadastra) ----
+function atualizarCampoMaquina() {
+  const papel = document.getElementById('cad-papel').value
+  const campoMaquina = document.getElementById('cad-maquina')
+  campoMaquina.style.display = papel === 'usuario' ? 'block' : 'none'
+  if (papel !== 'usuario') campoMaquina.value = ''
+}
+
+function ativarFormularioCadastro() {
+  carregarUsuarios()
+  document.getElementById('form-cadastro').addEventListener('submit', async (evento) => {
+    evento.preventDefault()
+    try {
+      await api('/auth/usuarios', {
+        method: 'POST',
+        body: {
+          nome: document.getElementById('cad-nome').value,
+          email: document.getElementById('cad-email').value,
+          senha: document.getElementById('cad-senha').value,
+          papel: document.getElementById('cad-papel').value,
+          maquina: document.getElementById('cad-maquina').value || undefined
+        }
+      })
+      document.getElementById('form-cadastro').reset()
+      atualizarCampoMaquina()
+      toast('✅ Conta criada com sucesso.')
+      await carregarUsuarios()
+    } catch (e) {
+      toast('⚠️ ' + e.message)
+    }
+  })
+}
+
+async function carregarUsuarios() {
+  const tbody = document.getElementById('tabela-usuarios')
+  const usuarios = await api('/auth/usuarios')
+
+  if (usuarios.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" class="vazio">Nenhum usuário cadastrado ainda.</td></tr>'
+    return
+  }
+
+  tbody.innerHTML = usuarios.map((u) => `
+    <tr>
+      <td>${u.nome}</td>
+      <td>${u.email}</td>
+      <td><span class="badge ${u.papel === 'tecnico' ? 'sucesso' : 'andamento'}">${u.papel}</span></td>
+      <td>${u.maquina || '—'}</td>
+    </tr>
+  `).join('')
 }
 
 // ---- página inicial ao abrir ----

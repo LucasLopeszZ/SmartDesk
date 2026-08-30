@@ -16,6 +16,7 @@
                 <a id="nav-maquinas" onclick="mostrarPagina('maquinas', this)">MÁQUINAS</a>
                 <a id="nav-chamados" onclick="mostrarPagina('chamados', this)">CHAMADOS</a>
                 <a id="nav-relatorio" onclick="mostrarPagina('relatorio', this)">RELATÓRIO</a>
+                <a id="nav-cadastro" onclick="mostrarPagina('cadastro', this)">CADASTRO</a>
                 <a onclick="Sessao.limpar(); window.location.href='../login.html'">SAIR</a>
             </div>
         </div>
@@ -55,6 +56,26 @@
         <h2>Chamados por Categoria</h2>
         <div class="bars" id="grafico-categorias"></div>
     </div>
+</template>
+
+<!-- ================= CADASTRO ================= -->
+<template id="tpl-cadastro">
+    <form class="form-inline" id="form-cadastro">
+        <input id="cad-nome" placeholder="Nome completo" required>
+        <input id="cad-email" type="email" placeholder="E-mail" required>
+        <input id="cad-senha" type="password" placeholder="Senha" required>
+        <select id="cad-papel" required onchange="atualizarCampoMaquina()">
+            <option value="">Perfil</option>
+            <option value="usuario">Usuário</option>
+            <option value="tecnico">Técnico</option>
+        </select>
+        <input id="cad-maquina" placeholder="Máquina (hostname)" style="display:none">
+        <button class="btn-entrar" type="submit">Cadastrar</button>
+    </form>
+    <table>
+        <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Máquina</th></tr></thead>
+        <tbody id="tabela-usuarios"></tbody>
+    </table>
 </template>
 
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
