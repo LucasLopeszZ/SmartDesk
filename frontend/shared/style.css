@@ -100,11 +100,30 @@ form.form-inline button { border-radius: 6px; }
 }
 .login-box button:hover { background: #0c3d85; }
 
-/* ===== Chat flutuante (não existia no original — abre pelo item "CONTATO COM SUPORTE") ===== */
+/* ===== Chat flutuante ===== */
+#chat-launcher {
+    position: fixed; right: 24px; bottom: 24px; z-index: 1000;
+    width: 58px; height: 58px; border: 0; border-radius: 50%;
+    background: #0f4aa3; color: white; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(15,74,163,0.35); font-size: 25px;
+    transition: transform 0.2s, background-color 0.2s;
+}
+#chat-launcher:hover { background: #0c3d85; transform: translateY(-3px); }
+#chat-launcher span { display: block; line-height: 1; transform: translateY(-1px); }
+#chat-launcher b {
+    position: absolute; top: -4px; right: -4px; min-width: 21px; height: 21px;
+    padding: 2px 5px; border-radius: 11px; background: #e21b3c; color: white;
+    font-size: 11px; line-height: 17px; font-weight: bold;
+}
+#chat-launcher.tem-notificacao { animation: chat-pulse 1.8s ease-in-out infinite; }
+@keyframes chat-pulse {
+    0%, 100% { box-shadow: 0 8px 24px rgba(15,74,163,0.35); }
+    50% { box-shadow: 0 8px 24px rgba(226,27,60,0.55); }
+}
 #chat-painel {
     display: none; flex-direction: column; width: 300px; height: 400px;
-    background: white; border-radius: 8px; box-shadow: 0 2px 20px rgba(0,0,0,0.3);
-    position: fixed; bottom: 20px; right: 20px; z-index: 999; overflow: hidden;
+    background: white; border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,0.25);
+    position: fixed; bottom: 94px; right: 24px; z-index: 999; overflow: hidden;
 }
 #chat-painel.aberto { display: flex; }
 #chat-cabecalho {
@@ -119,3 +138,8 @@ form.form-inline button { border-radius: 6px; }
 #chat-form { display: flex; border-top: 1px solid #ddd; }
 #chat-form input { flex: 1; border: none; padding: 10px; }
 #chat-form button { background: #0f4aa3; color: white; border: none; padding: 0 16px; cursor: pointer; }
+
+@media (max-width: 480px) {
+    #chat-launcher { right: 16px; bottom: 16px; }
+    #chat-painel { right: 12px; bottom: 86px; width: calc(100vw - 24px); height: min(400px, 62vh); }
+}
