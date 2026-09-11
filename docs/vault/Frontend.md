@@ -28,3 +28,7 @@ Ainda existem handlers inline nas páginas e dependência de Socket.IO por CDN. 
 ## Interface local do Electron
 
 A versão desktop utiliza `agente/renderer` para oferecer inicialização offline, fila e histórico locais. O frontend web descrito acima continua sendo servido pelo backend. O botão do portal abre chat e gestão técnica online. Consulte [[Modo-Offline]] para o estado atual.
+
+## 2026-09-10 ? Falha de autentica??o na tela de entrada
+
+A resposta 401 de /auth/login agora exibe o erro da API sem recarregar a p?gina ou informar sess?o expirada. Respostas 401 das rotas protegidas preservam a limpeza da sess?o e redirecionamento. Seis testes frontend passaram, incluindo regress?o para ambos os fluxos.

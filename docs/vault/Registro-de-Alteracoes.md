@@ -387,3 +387,7 @@ Motivo: concluir a hospedagem gratuita autorizada pelo usu?rio. Commit c07fd69 e
 Arquivos afetados nesta conclus?o: Hospedagem-Render.md, Registro-de-Alteracoes.md e Testes-e-Validacao.md. Mudan?a de comportamento: aplica??o acess?vel publicamente por HTTPS, com PostgreSQL externo configurado e sem migra??o de dados locais.
 
 Valida??o executada: build e in?cio no Render, health 200, p?gina inicial e JavaScript 200, rota protegida sem token 401 e login inexistente 401 ap?s consulta ao banco. Nenhum registro de neg?cio inserido. Pendentes primeiro t?cnico, teste autenticado, chat e agente instalado. Nenhum segredo inclu?do na documenta??o.
+
+## 2026-09-10 ? Mensagem de login recusado
+
+Motivo: usu?rio relatou sess?o encerrada na entrada do site. Identificado tratamento gen?rico de HTTP 401 em frontend/shared/api.js que confundia credenciais recusadas com sess?o expirada. Corrigida a exce??o para /auth/login: mostra o erro da API, sem redirecionar; demais rotas continuam limpando a sess?o em 401. Acrescentado teste em frontend/tests/api.test.js. Valida??o: 6 testes frontend passaram, incluindo expira??o real e login recusado. Publica??o desta corre??o e cria??o do primeiro t?cnico ainda pendentes. Notas atualizadas: [[Frontend]] e [[Hospedagem-Render]].

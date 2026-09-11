@@ -85,3 +85,14 @@ test('painel tecnico escapa dados e conecta conversa sem codigo no atributo', as
   assert.ok(!tbody.innerHTML.includes('onclick='))
   assert.ok(tbody.innerHTML.includes('&lt;img'))
 })
+
+test('login recusado mostra erro da API sem redirecionar como sessao expirada', async () => {
+  const { api, window } = carregarApi({}, async () => ({
+    ok: false, status: 401,
+    json: async () => ({ erro: 'E-mail ou senha invalidos' })
+  }))
+  await assert.rejects(() => api('/auth/login', {
+    method: 'POST', body: { email: 'teste@example.invalid', senha: 'incorreta' }
+  }), { message: 'E-mail ou senha invalidos' })
+  assert.equal(window.location.href, '')
+})

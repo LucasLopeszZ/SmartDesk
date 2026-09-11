@@ -43,7 +43,7 @@ async function api(caminho, opcoes = {}) {
   })
 
   // Sessão expirou ou token inválido -> manda de volta pro login
-  if (resposta.status === 401) {
+  if (resposta.status === 401 && caminho !== '/auth/login') {
     Sessao.limpar()
     window.location.href = '/login.html'
     throw new Error('Sessão expirada')

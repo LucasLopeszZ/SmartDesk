@@ -135,3 +135,7 @@ Os 55 testes automatizados passaram antes da publicação. Banco local e caches 
 - O banco come?ou vazio conforme solicitado; a inicializa??o executou `create_all`. N?o houve importa??o do SQLite.
 
 Pend?ncias: criar o primeiro t?cnico pelo procedimento desta nota, testar login v?lido, chamados e chat entre contas e configurar/testar o Electron com a URL p?blica. O cadastro inicial exige que o usu?rio escolha suas credenciais; nenhuma senha foi gerada ou registrada nesta entrega. Auto-Deploy foi configurado Off no formul?rio; atualiza??es posteriores de c?digo devem ser publicadas manualmente.
+
+## 2026-09-10 ? Ajuste da mensagem de entrada
+
+Corrigida localmente a mensagem enganosa de sess?o expirada quando o login ? recusado. O banco novo ainda precisa da primeira conta t?cnica; contas do SQLite local n?o foram migradas. Seis testes frontend passaram. Deploy da corre??o pendente neste registro. Ver [[Frontend]].
