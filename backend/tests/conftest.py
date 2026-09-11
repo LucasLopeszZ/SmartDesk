@@ -6,7 +6,7 @@ os.environ['DATABASE_URL'] = 'sqlite:///:memory:'
 os.environ['JWT_SECRET_KEY'] = 'chave-de-teste-com-tamanho-seguro-para-jwt'
 
 from app import create_app
-from app.extensions import db
+from app.extensions import db, limiter
 from app.models import Usuario
 
 
@@ -14,6 +14,7 @@ from app.models import Usuario
 def app():
     application = create_app()
     application.config.update(TESTING=True)
+    limiter.reset()
 
     with application.app_context():
         yield application

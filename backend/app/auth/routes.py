@@ -1,13 +1,22 @@
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import create_access_token
-from app.extensions import db
+from app.extensions import db, limiter
 from app.models import Usuario
 from app.auth.decorators import papel_requerido
 
 bp = Blueprint('auth', __name__, url_prefix='/api/auth')
 
 
+def login_account_key():
+    import hashlib
+    data = request.get_json(silent=True)
+    email = data.get('email', '') if isinstance(data, dict) else ''
+    return hashlib.sha256(str(email).strip().lower().encode()).hexdigest()
+
+
 @bp.post('/login')
+@limiter.limit('30 per minute', key_func=lambda: 'login-global')
+@limiter.limit('5 per minute', key_func=login_account_key)
 def login():
     dados = request.get_json() or {}
     email = dados.get('email', '').strip().lower()

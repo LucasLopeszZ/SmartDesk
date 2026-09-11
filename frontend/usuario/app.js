@@ -188,13 +188,13 @@ async function carregarHistorico() {
     }
     tbody.innerHTML = procedimentos.map((p) => `
       <tr>
-        <td>${NOMES_ACAO[p.tipo] || p.tipo}</td>
-        <td><span class="badge ${p.resultado}">${p.resultado}</span></td>
+        <td>${escapeHtml(NOMES_ACAO[p.tipo] || p.tipo)}</td>
+        <td><span class="badge ${escapeHtml(p.resultado)}">${escapeHtml(p.resultado)}</span></td>
         <td>${new Date(p.executado_em).toLocaleString('pt-BR')}</td>
       </tr>
     `).join('')
   } catch (e) {
-    tbody.innerHTML = `<tr><td colspan="3" class="erro">${e.message}</td></tr>`
+    tbody.innerHTML = `<tr><td colspan="3" class="erro">${escapeHtml(e.message)}</td></tr>`
   }
 }
 
@@ -234,9 +234,9 @@ async function carregarChamados() {
       <tbody>
         ${chamados.map((c) => `
           <tr>
-            <td>${c.titulo}</td>
-            <td>${c.categoria}</td>
-            <td><span class="status ${c.status}">${c.status}</span></td>
+            <td>${escapeHtml(c.titulo)}</td>
+            <td>${escapeHtml(c.categoria)}</td>
+            <td><span class="status ${escapeHtml(c.status)}">${escapeHtml(c.status)}</span></td>
             <td>${new Date(c.criado_em).toLocaleDateString('pt-BR')}</td>
           </tr>
         `).join('')}

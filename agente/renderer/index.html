@@ -4,12 +4,18 @@
 <meta charset="UTF-8">
 <title>SmartDesk — Agente</title>
 <style>
+.hidden { display: none; }
+#chamado-offline input, #chamado-offline select, #chamado-offline textarea { display: block; width: 100%; margin: 12px 0; padding: 10px; }
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
 body { background: #d9d9d9; }
 .app { display: flex; height: 100vh; }
 .sidebar { width: 220px; min-width: 220px; background: #0f4aa3; color: white; display: flex; flex-direction: column; justify-content: space-between; }
 .sidebar h2 { padding: 20px; }
 .sidebar .usuario-logado { padding: 0 20px 15px; font-size: 13px; opacity: 0.85; }
+.sidebar .menu { padding: 4px 0; }
+.sidebar .menu a { display: block; padding: 14px 20px; color: white; text-decoration: none; cursor: pointer; }
+.sidebar .menu a:hover { background-color: #0c3d85; }
+.sidebar .menu a.active { background-color: #0c3d85; border-left: 4px solid white; font-weight: bold; }
 .sidebar .rodape { padding: 20px; font-size: 13px; cursor: pointer; border-top: 1px solid rgba(255,255,255,0.2); }
 .sidebar .rodape:hover { background: #0c3d85; }
 .content { flex: 1; padding: 30px; overflow-y: auto; }
@@ -19,12 +25,33 @@ body { background: #d9d9d9; }
 .card { background: white; border: 1px solid #0f4aa3; padding: 20px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
 .card h3 { margin-bottom: 6px; }
 .card p { font-size: 14px; color: #444; }
+.card .stepper { margin-top: 12px; color: #0f4aa3; font-size: 12px; font-weight: bold; }
 .badge-real { display: inline-block; font-size: 11px; background: #16c35b; color: white; padding: 2px 8px; border-radius: 10px; margin-left: 8px; }
 .btn-entrar { background: #0f4aa3; color: white; border: none; padding: 16px 20px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
 .btn-entrar:hover { background: #0c3d85; }
 .btn-entrar:disabled { opacity: 0.6; cursor: wait; }
 #toast { position: fixed; bottom: 30px; left: 30px; background: #0f4aa3; color: white; padding: 14px 22px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity 0.3s; max-width: 500px; z-index: 999; }
 #toast.show { opacity: 1; }
+.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); align-items: center; justify-content: center; z-index: 1000; }
+.modal.aberto { display: flex; }
+.modal-content { background: white; width: min(680px, calc(100vw - 40px)); padding: 26px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+.modal-content h3 { color: #0f4aa3; margin-bottom: 10px; }
+.modal-content pre { white-space: pre-wrap; background: #eef3fa; color: #203550; padding: 14px; border-radius: 8px; font-family: Consolas, monospace; font-size: 12px; max-height: 60vh; overflow: auto; }
+.modal-content button { margin-top: 14px; background: #0f4aa3; color: white; border: 0; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
+.form-inline { display: flex; gap: 10px; flex-wrap: wrap; }
+.form-inline input, .form-inline select, .form-inline textarea { padding: 12px; border: 1px solid #999; border-radius: 6px; min-width: 180px; }
+.form-inline button { padding: 12px 20px; }
+.vazio { color: #777; }
+.erro { color: #e21b3c; }
+.chat-flutuante { position: fixed; right: 16px; bottom: 16px; width: min(360px, calc(100vw - 32px)); background: white; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.3); border: 1px solid #0f4aa3; display: none; flex-direction: column; z-index: 1100; }
+.chat-flutuante.aberto { display: flex; }
+.chat-cabecalho { background: #0f4aa3; color: white; padding: 12px; display: flex; align-items: center; justify-content: space-between; }
+.chat-cabecalho button { background: transparent; color: white; border: none; font-size: 16px; cursor: pointer; }
+.chat-mensagens { height: 220px; overflow-y: auto; padding: 12px; background: #eef3fa; }
+.chat-mensagem { background: white; margin-bottom: 10px; padding: 8px; border-radius: 8px; font-size: 12px; color: #333; }
+.chat-form { display: flex; border-top: 1px solid #d0d7e2; }
+.chat-form input { flex: 1; border: none; padding: 14px; }
+.chat-form button { background: #0f4aa3; color: white; border: none; padding: 14px 16px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -34,17 +61,47 @@ body { background: #d9d9d9; }
         <div>
             <h2>SmartDesk</h2>
             <div class="usuario-logado" id="nome-usuario"></div>
+            <div class="menu">
+                <a id="nav-inicio" class="active" onclick="mostrarPagina('inicio', this)">INÍCIO</a>
+                <a id="nav-chamados" onclick="mostrarPagina('chamados', this)">CHAMADOS</a>
+                <a id="nav-historico" onclick="mostrarPagina('historico', this)">HISTÓRICO</a>
+                <a id="nav-sair" onclick="window.agente.sair()">SAIR</a>
+            </div>
         </div>
-        <div class="rodape" id="btn-sair">Sair</div>
+        <div class="rodape" id="btn-suporte-online">SUPORTE ONLINE</div>
     </div>
-    <div class="content">
+    <div class="content"><p id="offline-status" role="status" aria-live="polite"></p><button id="sincronizar">Sincronizar agora</button> <button id="portal-online">Painel e chat online</button><p>O modo offline usa a conta salva neste usuario do Windows. Sair remove o acesso offline; os registros pendentes ficam preservados.</p>
         <div class="tabs" id="tabs-reparo"></div>
         <div id="cards-reparo"></div>
+        <div id="chamados-area" class="hidden"></div>
+        <div id="historico-area" class="hidden"></div>
     </div>
 </div>
 
 <div id="toast"></div>
+<div class="modal" id="modal-detalhes">
+  <div class="modal-content">
+    <h3 id="modal-titulo">Detalhes da execução</h3>
+    <pre id="modal-detalhes-texto"></pre>
+    <button id="modal-fechar">Fechar</button>
+  </div>
+</div>
+
+<div class="chat-flutuante" id="chat-flutuante">
+  <div class="chat-cabecalho">
+    <span>Suporte Online</span>
+    <button id="chat-fechar">×</button>
+  </div>
+  <div class="chat-mensagens" id="chat-mensagens">
+    <div class="chat-mensagem">Olá! Como posso ajudar?</div>
+  </div>
+  <form class="chat-form" id="chat-form">
+    <input id="chat-input" autocomplete="off" placeholder="Digite sua mensagem...">
+    <button type="submit">Enviar</button>
+  </form>
+</div>
 
 <script src="app.js"></script>
+<script src="offline.js"></script>
 </body>
 </html>

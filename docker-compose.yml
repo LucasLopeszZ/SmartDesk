@@ -1,12 +1,13 @@
 services:
   api:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     container_name: smartdesk-api
     restart: unless-stopped
     environment:
       DATABASE_URL: "sqlite:////app/data/smartdesk.db"
-      JWT_SECRET_KEY: "chave-em-producao"
-      CORS_ORIGINS: "*"
+      JWT_SECRET_KEY: "${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY com pelo menos 32 caracteres}"
     volumes:
       - smartdesk_data:/app/data
     ports:

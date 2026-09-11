@@ -102,3 +102,12 @@ class Mensagem(db.Model):
             'destinatario_id': self.destinatario_id, 'texto': self.texto,
             'enviado_em': self.enviado_em.isoformat(), 'lida': self.lida
         }
+
+# Nova tabela: nao exige alterar as tabelas de dados existentes.
+class EventoOffline(db.Model):
+    __tablename__ = 'eventos_offline'
+    usuario_id = db.Column(db.Integer, db.ForeignKey('usuarios.id'), primary_key=True)
+    evento_id = db.Column(db.String(36), primary_key=True)
+    recurso = db.Column(db.String(30), nullable=False)
+    digest = db.Column(db.String(64), nullable=False)
+    resposta = db.Column(db.JSON, nullable=False)

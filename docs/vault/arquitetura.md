@@ -1,40 +1,40 @@
----
+﻿---
 tags: [smartdesk, arquitetura]
 ---
 
 # Arquitetura
 
-Ver também: [[Índice]] · [[Backend-Python]] · [[Frontend]] · [[Chat-Tempo-Real]]
+Ver também: [[Índice]] · [[Backend-Python]] · [[Frontend]] · [[Agente-Desktop]] · [[Hospedagem-Render]]
 
-## Diagrama (texto)
-
-```
-Usuário (navegador)              Técnico (navegador)
-        │                                │
-        │ HTTP + JWT                     │ HTTP + JWT
-        ▼                                ▼
-        Backend Python (Flask) — porta 3000
-        ├─ /api/auth        (login, cadastro pelo técnico)
-        ├─ /api/chamados
-        ├─ /api/procedimentos
-        ├─ /api/maquinas
-        ├─ /api/relatorios
-        └─ /api/chat + WebSocket (Flask-SocketIO)
-                │
-                ▼
-        SQLite (arquivo único)
+```mermaid
+flowchart TD
+    U[Navegador do usuário] --> F[Flask: frontend e API]
+    T[Navegador do técnico] --> F
+    E[Agente Electron: mesma interface web] --> F
+    E --> W[Ações locais no Windows após confirmação]
+    F --> D[(SQLite local ou PostgreSQL na hospedagem)]
 ```
 
-O mesmo backend também serve o frontend (arquivos estáticos em `frontend/`),
-então tudo roda numa porta só: `http://localhost:3000`.
+O Flask serve os arquivos públicos do frontend e as rotas `/api/auth`, `/api/chamados`, `/api/procedimentos`, `/api/maquinas`, `/api/relatorios` e `/api/chat`. O chat usa Socket.IO. A API usa JWT e valida o usuário e seu perfil no banco.
 
-## Por que não é 100% "sistema web" puro
-Browser não executa comandos do sistema operacional (reiniciar PC, rodar SFC).
-Por isso os botões de reparo no navegador **registram** a ação no histórico,
-mas quem executa de verdade é um agente local (o app Electron que existia
-antes da virada pra MVP web — ver [[Decisoes-Tecnicas]]).
+## Ambientes
 
-## Fluxo offline (pensado para o agente local)
-Ideia original: o agente grava as ações numa fila local (SQLite próprio) e
-sincroniza com o backend quando há internet. Ainda não implementado no MVP
-atual — ver [[Pendencias]].
+| Ambiente | Servidor | Banco |
+| --- | --- | --- |
+| Desenvolvimento | `python backend/run.py`, 127.0.0.1:3000, sem debug | SQLite por padrão |
+| Docker local | Gunicorn, porta configurável, usuário sem privilégios | SQLite em volume no Compose |
+| Render preparado | Gunicorn, 1 worker e 20 threads, porta de ambiente | PostgreSQL externo configurado por DATABASE_URL |
+
+Frontend e API compartilham a origem. A API usa `/api` e o chat usa a origem da página. Não é necessário hospedar o frontend separadamente. SQLite é rejeitado quando a aplicação detecta Render para evitar perda de dados no disco temporário.
+
+## Ações no computador
+
+O navegador registra procedimentos, mas não executa comandos do Windows. O agente carrega a interface do servidor e expõe somente ações previstas, com validação de origem e confirmação nativa. Ele continua instalado no computador e não é hospedado no Render.
+
+## Offline e implantação
+
+A fila local com sincronização ainda não foi implementada. A preparação não migra o banco atual nem publica o serviço. Consulte [[Pendencias]] e [[Registro-de-Alteracoes]].
+
+## Atualização — modo offline
+
+A fila local do agente deixou de ser apenas planejada. Ela usa arquivo protegido e sincronização idempotente com PostgreSQL/SQLite no servidor. Consulte [[Modo-Offline]] para o fluxo atual. O backend ganhou a tabela eventos_offline, sem mudança nas colunas das tabelas existentes.

@@ -2,6 +2,7 @@ from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt, get_jwt_identity
 from app.extensions import db
 from app.models import Chamado
+from app.offline import salvar_evento
 
 bp = Blueprint('chamados', __name__, url_prefix='/api/chamados')
 
@@ -47,9 +48,7 @@ def criar():
         categoria=categoria,
         usuario_id=int(get_jwt_identity())  # sempre o dono é quem está logado, não vem do body
     )
-    db.session.add(chamado)
-    db.session.commit()
-    return jsonify(chamado.to_dict()), 201
+    return salvar_evento(chamado, dados, 'chamados')
 
 
 # Só o técnico atualiza status (ex: pendente -> andamento -> resolvido).

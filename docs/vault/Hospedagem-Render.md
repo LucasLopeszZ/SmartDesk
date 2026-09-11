@@ -1,0 +1,125 @@
+﻿---
+tags: [smartdesk, hospedagem, render]
+---
+
+# SmartDesk no Render gratuito
+
+A aplicacao serve frontend e API no mesmo Web Service. O agente Electron continua instalado no computador; ele nao roda no Render.
+
+## Banco de dados
+
+Use um PostgreSQL persistente e informe sua URL em DATABASE_URL. Para continuar gratuitamente por mais de 30 dias, escolha um provedor externo com plano gratuito adequado ao uso. Use a URL com TLS fornecida pelo provedor, preferencialmente com verificacao do certificado (sslmode=verify-full). Nao publique credenciais no repositorio.
+
+O PostgreSQL gratuito do Render expira em 30 dias. SQLite perde dados quando o servico gratuito reinicia, atualiza ou suspende; por isso a aplicacao recusa SQLite no Render. Dados do SQLite atual nao sao migrados automaticamente: faca backup e planeje a migracao antes de trocar o banco.
+
+## Implantacao
+
+1. Envie este projeto para seu repositorio Git.
+2. No Render, escolha New > Blueprint e conecte o repositorio. O arquivo render.yaml define um Web Service no plano Free.
+3. Informe DATABASE_URL quando solicitado. JWT_SECRET_KEY sera gerada pelo Render. Guarde-a somente nas variaveis de ambiente.
+4. Aguarde o build e acesse a URL HTTPS fornecida. /health deve retornar {"status":"ok"}.
+5. Crie o primeiro tecnico pelo procedimento abaixo. Depois use o painel para cadastrar os usuarios.
+
+Se configurar manualmente: use Python, plano Free, raiz do repositorio (nao backend), build `pip install -r backend/requirements.txt` e start `gunicorn --chdir backend --workers 1 --threads 20 --bind 0.0.0.0:$PORT run:app`. Configure as mesmas variaveis do render.yaml. Nao use `python backend/run.py` como comando de producao.
+
+CORS_ORIGINS pode ficar ausente: frontend e backend usam a mesma origem. Caso separe o frontend, informe origens HTTPS exatas, separadas por virgula. Curinga * e rejeitado.
+
+## Primeiro tecnico sem shell no Render
+
+O plano gratuito nao oferece shell. Em seu computador:
+
+1. Instale as dependencias em ambiente virtual com `python -m pip install -r backend/requirements-dev.txt`.
+2. Copie .env.example para .env na raiz e configure DATABASE_URL com a conexao externa do banco e JWT_SECRET_KEY com uma chave aleatoria de pelo menos 32 caracteres. Nao envie esse arquivo ao Git.
+3. Execute `python backend/seed.py`, na raiz. Informe email e senha (minimo 12 caracteres); a senha nao aparece na tela nem no log.
+4. Remova as credenciais de producao do ambiente local quando terminar.
+
+O seed cria somente uma conta tecnica e nao altera contas existentes. Se ja executou o seed antigo, troque as senhas das contas de demonstracao ou remova essas contas antes de expor o banco. Mudar a chave JWT invalida tokens antigos, mas nao altera senhas do banco.
+
+## Agente Windows
+
+Instale dependencias com `npm ci` dentro de agente e configure SMARTDESK_APP_URL com a URL HTTPS do Render antes de iniciar o agente. HTTP e permitido apenas para localhost/127.0.0.1. O agente bloqueia navegacao externa e pede confirmacao nativa para executar acoes. A atualizacao do Electron requer validacao manual no Windows antes de distribuir instaladores.
+
+## Limites e verificacao
+
+- O servico gratuito suspende apos 15 minutos sem trafego; a primeira requisicao pode levar cerca de um minuto. O chat pode reconectar apos suspensao.
+- Ha 750 horas gratuitas por workspace/mes, alem de limites de banda e build. Confira as regras atuais no painel.
+- O limitador de login usa memoria: 5 tentativas por email/minuto e 30 no total/minuto. Reinicios zeram os contadores. Mantenha um unico worker; para ampliar a aplicacao, use armazenamento compartilhado e reveja esses limites.
+- O servidor cria tabelas em um banco vazio. Alteracoes futuras de estrutura exigem migracoes; create_all nao migra tabelas existentes.
+- Valide login, perfis, criacao de chamado e chat entre duas contas depois de implantar. Configure backups no provedor do banco.
+- Esta preparacao nao publicou o projeto e nao foi testada contra um PostgreSQL real ou um servico Render.
+
+Fontes oficiais consultadas: https://render.com/docs/free e https://flask-socketio.readthedocs.io/en/latest/deployment.html.
+
+## Banco anteriormente versionado
+
+backend/instance/smartdesk.db estava no Git. A remocao do indice preserva o arquivo local, mas nao remove versoes antigas do historico. Nao publique o historico existente sem revisar essa exposicao. Para uma primeira publicacao, prefira um repositorio novo contendo apenas os arquivos atuais, sem .git, .env, bancos ou caches. Se o repositorio ja foi compartilhado, considere os dados antigos expostos, troque as senhas e coordene a limpeza do historico com os colaboradores. Nao foram consultados nem exibidos dados pessoais do banco nesta revisao.
+
+Ver também: [[Seguranca]] · [[Pendencias]] · [[Registro-de-Alteracoes]]
+
+
+## Configuração assistida iniciada — 2026-09-09
+
+O usuário escolheu começar com um banco vazio, sem migrar usuários ou chamados do SQLite local. Proposta: PostgreSQL no Neon Free e aplicação no Render Free. O Neon oferece plano gratuito; limites devem ser conferidos no painel: [preços oficiais](https://neon.com/pricing).
+
+Os painéis Render e Neon foram abertos para autenticação do usuário. Nenhum banco ou serviço foi criado nesta etapa; não foram coletadas credenciais. As correções locais ainda precisam ser incluídas no repositório que será conectado ao Render.
+
+Próximos passos: entrar nas contas, criar o banco vazio, configurar DATABASE_URL no Render, disponibilizar o código corrigido no Git, implantar e criar o primeiro técnico. O arquivo SQLite existente permanece preservado localmente.
+
+## Banco criado no Neon — 2026-09-09
+
+- Projeto: `smartdesk`.
+- Identificador: `late-poetry-80735043`.
+- Painel: https://console.neon.tech/app/projects/late-poetry-80735043
+- Região confirmada: AWS US East 2 (Ohio), mantida pela interface.
+- PostgreSQL: versão 18; branch padrão `production`.
+- Apenas PostgreSQL foi habilitado; armazenamento de objetos, funções, AI gateway e Neon Auth permaneceram desligados.
+- A criação foi confirmada no painel. Não houve importação do SQLite, criação das tabelas SmartDesk ou cadastro do técnico.
+- O Render aguarda verificação do e-mail pelo usuário. DATABASE_URL ainda não foi transferida ao Render e nenhum serviço foi publicado.
+
+O projeto Neon foi criado pelo fluxo padrão, sem seleção de upgrade ou inserção de pagamento nesta sessão. Antes de implantar, conferir o plano e os limites no painel. O identificador acima não é uma credencial; URLs com senha não devem ser incluídas nesta documentação.
+
+## Render autenticado; integração GitHub pendente — 2026-09-09
+
+O e-mail foi confirmado pelo usuário e o login GitHub no Render foi retomado. O painel abriu a configuração de um novo Web Service. Nenhum serviço foi criado ou publicado.
+
+A revisão automática bloqueou a abertura de Connect GitHub por falta de autorização explícita para o escopo da integração. Próxima aprovação solicitada: permitir que o Render acesse somente `LucasLopeszZ/SmartDesk`, sem acesso aos demais repositórios. As permissões concretas ainda precisam ser conferidas na tela GitHub antes de concedê-las.
+
+As correções continuam locais; antes do deploy será necessário enviá-las ao repositório. DATABASE_URL não foi transferida, e nenhuma credencial foi exibida ou gravada na documentação nesta etapa.
+
+## 2026-09-10 — Ambiente preparado, sem deploy
+
+O usuário autorizou o acesso do Render somente ao repositório LucasLopeszZ/SmartDesk. Ao retomar, esse repositório já aparecia selecionado no formulário; não foi necessário conceder novas permissões nesta etapa e a abrangência da instalação GitHub não foi auditada.
+
+Campos preparados no formulário de novo Web Service:
+
+| Campo | Valor |
+| --- | --- |
+| Repositório | LucasLopeszZ/SmartDesk |
+| Nome | SmartDesk |
+| Branch | main |
+| Runtime | Python 3 |
+| Região | Ohio (US East) |
+| Compute | Free, US$ 0/mês |
+| Root Directory | vazio (raiz do repositório) |
+| Build | pip install -r backend/requirements.txt |
+| Start | gunicorn --chdir backend --workers 1 --threads 20 --bind 0.0.0.0:$PORT run:app |
+| Health Check | /health |
+| Auto-Deploy | Off selecionado |
+| PYTHON_VERSION | 3.12.10 |
+| DATABASE_URL | nome do campo preparado; valor ainda não preenchido |
+| JWT_SECRET_KEY | nome do campo preparado; valor ainda não preenchido |
+
+Neon confirmado visualmente no plano Free, projeto smartdesk, branch production, banco neondb e região Ohio. A tela Connect está aberta, com connection pooling habilitado. Nenhuma senha foi revelada ou copiada pelo agente.
+
+Os valores existem apenas no formulário em aberto: não há serviço criado, configuração de serviço salva nem deploy. Não clicar em Deploy antes de concluir os segredos e disponibilizar a versão corrigida no repositório. Os comandos foram preparados para essa versão. Nenhum código foi alterado nesta etapa.
+
+## 2026-09-10 — Variáveis preenchidas pelo usuário
+
+O usuário informou o preenchimento de DATABASE_URL e JWT_SECRET_KEY. A interface Render confirmou valores presentes e mascarados nas três variáveis (incluindo PYTHON_VERSION). Não foram revelados nem registrados os segredos. Isso confirma preenchimento, não validade da URL/chave ou conectividade com o banco.
+
+O formulário mantém SmartDesk/main, Free, Ohio, comandos de build/start e /health. Não foi acionado Deploy web service: ambiente preparado apenas no formulário, sem criação do serviço ou teste real de conexão. A publicação permanece para depois da conferência da versão corrigida no GitHub, conforme o pedido de preparar o ambiente antes de retomar o projeto. Mantenha a aba aberta até concluir a criação.
+
+## 2026-09-10 — Versão validada para envio
+
+Os 55 testes automatizados passaram antes da publicação. Banco local e caches foram removidos do índice Git, preservados no computador; histórico anterior não foi reescrito. Configuração e modo offline descritos em [[Modo-Offline]] e [[Seguranca]]. O deploy real e a criação do primeiro técnico ainda aguardam execução.
+

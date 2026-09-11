@@ -32,13 +32,17 @@ async function carregarMaquinas() {
 
   tbody.innerHTML = maquinas.map((m) => `
     <tr>
-      <td>${m.nome}</td>
-      <td>${m.maquina || '—'}</td>
+      <td>${escapeHtml(m.nome)}</td>
+      <td>${escapeHtml(m.maquina || '—')}</td>
       <td>${m.chamados_abertos}</td>
       <td>${m.ultimo_procedimento ? new Date(m.ultimo_procedimento.executado_em).toLocaleString('pt-BR') : '—'}</td>
-      <td><button class="btn-entrar" style="padding:8px 14px" onclick="conversarCom(${m.usuario_id}, '${m.nome}')">Conversar</button></td>
+      <td><button class="btn-entrar" style="padding:8px 14px" data-chat-id="${m.usuario_id}">Conversar</button></td>
     </tr>
   `).join('')
+  tbody.querySelectorAll('[data-chat-id]').forEach((button) => {
+    const maquina = maquinas.find((m) => String(m.usuario_id) === button.dataset.chatId)
+    button.addEventListener('click', () => conversarCom(maquina.usuario_id, maquina.nome))
+  })
 }
 
 function conversarCom(usuarioId, nome) {
@@ -67,11 +71,11 @@ async function carregarChamados() {
   tbody.innerHTML = chamados.map((c) => `
     <tr>
       <td>${c.id}</td>
-      <td>${c.titulo}</td>
-      <td>${c.usuario}</td>
-      <td>${c.maquina}</td>
-      <td>${c.categoria}</td>
-      <td><span class="status ${c.status}">${c.status}</span></td>
+      <td>${escapeHtml(c.titulo)}</td>
+      <td>${escapeHtml(c.usuario)}</td>
+      <td>${escapeHtml(c.maquina)}</td>
+      <td>${escapeHtml(c.categoria)}</td>
+      <td><span class="status ${escapeHtml(c.status)}">${escapeHtml(c.status)}</span></td>
       <td>
         <select onchange="atualizarStatus(${c.id}, this.value)">
           <option value="">Mudar status...</option>
@@ -115,7 +119,7 @@ async function carregarRelatorio() {
     return `
       <div class="bar">
         <div class="bar-fill" style="height:${altura}px; background:${cores[cat] || '#888'}">${total}</div>
-        <span class="bar-label">${cat}</span>
+        <span class="bar-label">${escapeHtml(cat)}</span>
       </div>
     `
   }).join('')
@@ -165,10 +169,10 @@ async function carregarUsuarios() {
 
   tbody.innerHTML = usuarios.map((u) => `
     <tr>
-      <td>${u.nome}</td>
-      <td>${u.email}</td>
-      <td><span class="badge ${u.papel === 'tecnico' ? 'sucesso' : 'andamento'}">${u.papel}</span></td>
-      <td>${u.maquina || '—'}</td>
+      <td>${escapeHtml(u.nome)}</td>
+      <td>${escapeHtml(u.email)}</td>
+      <td><span class="badge ${u.papel === 'tecnico' ? 'sucesso' : 'andamento'}">${escapeHtml(u.papel)}</span></td>
+      <td>${escapeHtml(u.maquina || '—')}</td>
     </tr>
   `).join('')
 }

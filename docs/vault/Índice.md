@@ -1,29 +1,43 @@
----
+﻿---
 tags: [smartdesk, indice]
 ---
 
 # SmartDesk — Índice
 
-Vault de documentação do projeto SmartDesk (trabalho do curso técnico de ADS).
-Abra esta pasta inteira no Obsidian ("Abrir pasta como vault") — os links
-`[[assim]]` conectam as notas e formam o grafo (Ver → Grafo, no menu lateral).
+Cofre de documentação do projeto SmartDesk. Abra a pasta `docs/vault` como cofre no Obsidian. Os links internos conectam as notas e aparecem no grafo.
 
 ## Visão geral
-- [[Arquitetura]] — como as peças se conectam
-- [[Backend-Python]] — API Flask, banco, autenticação
-- [[Frontend]] — telas de usuário e técnico
-- [[Perfis-de-Acesso]] — usuário vs técnico
-- [[Chat-Tempo-Real]] — como funciona o WebSocket
-- [[Decisoes-Tecnicas]] — por que cada escolha foi feita (e o que foi trocado no caminho)
-- [[Pendencias]] — o que ainda falta
 
-## Linha do tempo do projeto
-1. Ideia original: app desktop (Electron) só de reparo
-2. Virou MVP web: front HTML/CSS/JS + backend Python (Flask)
-3. Ganhou perfis de acesso (usuário / técnico) e chat em tempo real
-4. Repositório: https://github.com/LucasLopeszZ/SmartDesk
+- [[Arquitetura]] — componentes e ambientes
+- [[Backend-Python]] — API, banco e autenticação
+- [[Frontend]] — telas e comunicação
+- [[Perfis-de-Acesso]] — regras de usuário e técnico
+- [[Chat-Tempo-Real]] — autenticação e entrega de mensagens
+- [[Agente-Desktop]] — execução local e proteções
 
-## Pitch do curso (GP/PMP)
-Requisitos formais do trabalho: autenticação JWT, cadastro/login, base de
-conhecimento, controle de SLA, notificações por e-mail, prazo de 16 semanas.
-Ver [[Pendencias]] para o que disso ainda não foi implementado.
+## Alterações, segurança e operação
+
+- [[Registro-de-Alteracoes]] — mudanças por arquivo, motivos e validação
+- [[Seguranca]] — correções, riscos restantes e limites da revisão
+- [[Hospedagem-Render]] — configuração e passos de implantação
+- [[Testes-e-Validacao]] — execução dos testes e resultados registrados
+- [[Decisoes-Tecnicas]] — escolhas e justificativas
+- [[Pendencias]] — tarefas ainda necessárias
+
+Toda alteração deve atualizar o registro e as notas relacionadas na mesma entrega.
+
+## Linha do tempo
+
+1. Aplicativo Electron de reparo local.
+2. MVP web com frontend HTML/CSS/JS e backend Flask.
+3. Perfis de acesso e chat em tempo real.
+4. Revisão de segurança e preparação para o Render; publicação ainda pendente.
+5. Documentação consolidada neste cofre.
+
+Repositório registrado pelo projeto: https://github.com/LucasLopeszZ/SmartDesk
+
+## Pitch do curso
+
+Requisitos formais: autenticação JWT, cadastro/login, base de conhecimento, controle de SLA, notificações por e-mail e prazo de 16 semanas. O estado de implementação está em [[Pendencias]].
+
+- [[Modo-Offline]] — sessão local, reparos, chamados e sincronização do agente

@@ -78,7 +78,7 @@ def test_only_technician_can_create_users(client, tokens):
         json={
             'nome': 'Novo',
             'email': 'novo@example.com',
-            'senha': 'senha',
+            'senha': 'senha-segura-teste',
             'papel': 'usuario',
         },
     )
@@ -88,7 +88,7 @@ def test_only_technician_can_create_users(client, tokens):
         json={
             'nome': 'Novo',
             'email': 'novo@example.com',
-            'senha': 'senha',
+            'senha': 'senha-segura-teste',
             'papel': 'usuario',
         },
     )

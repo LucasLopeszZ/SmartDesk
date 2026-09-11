@@ -1,28 +1,29 @@
----
+﻿---
 tags: [smartdesk, perfis, seguranca]
 ---
 
 # Perfis de Acesso
 
-Ver também: [[Backend-Python]] · [[Frontend]] · [[Decisoes-Tecnicas]]
+Ver também: [[Backend-Python]] · [[Frontend]] · [[Chat-Tempo-Real]] · [[Seguranca]]
 
-Dois papéis (`papel` no modelo `Usuario`), sem self-signup — só o técnico
-cadastra novas contas (`POST /api/auth/usuarios`).
+Há dois papéis: usuario e tecnico. Não existe cadastro público; somente técnico cria contas em `/api/auth/usuarios`.
 
-## Usuário
-- Botões de reparo (registram no histórico — ver [[Arquitetura]] sobre o
-  limite do navegador)
-- Histórico de procedimentos (só os próprios)
-- Abrir chamado
-- Chat com o técnico padrão (item "🎧 CONTATO COM SUPORTE" na sidebar)
+| Capacidade | Usuário | Técnico |
+| --- | --- | --- |
+| Criar chamado | Sim | Sim, a API aceita perfil autenticado |
+| Listar chamados | Somente próprios | Todos, com filtros |
+| Atualizar status | Não | Sim |
+| Registrar procedimento | Para si | Para si, pela API |
+| Consultar procedimentos | Somente próprios | Todos ou filtrados por usuário |
+| Listar máquinas e contas | Não | Sim |
+| Cadastrar contas | Não | Sim |
+| Relatórios da API | Não | Categorias e status |
+| Enviar chat | Para técnico | Para outro usuário existente |
 
-## Técnico
-- Lista de todas as máquinas/usuários cadastrados
-- Todos os chamados (com filtro por status) + pode mudar status
-- Relatório (chamados por categoria)
-- Chat com qualquer usuário (botão "Conversar" na lista de máquinas)
+A interface do técnico apresenta relatório por categoria; a rota de relatório por status já existe, mas sua apresentação na tela continua pendente.
 
-## Como a permissão é checada
-O token JWT carrega o `papel` dentro dele (`additional_claims`). O
-decorator `papel_requerido('tecnico')` barra rotas exclusivas — testado
-manualmente: usuário tentando acessar `/api/maquinas` recebe 403.
+## Validação
+
+O JWT carrega identidade e papel. Antes das rotas protegidas, a aplicação verifica se o usuário existe e se o papel atual coincide com o token. O decorator papel_requerido restringe as rotas por perfil; filtros limitam os dados de usuários comuns. O chat aplica validação própria a cada envio e entrega.
+
+Regras de senha, validade e limites de login estão em [[Backend-Python]]. Logout remove o token do navegador; não há lista de revogação individual no servidor.

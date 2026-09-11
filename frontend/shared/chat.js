@@ -45,7 +45,7 @@ function desenharMensagem(msg) {
 function conectarChat() {
   if (socketChat) return
 
-  socketChat = io('http://localhost:3000', { transports: ['websocket'] })
+  socketChat = io({ transports: ['websocket'] })
   socketChat.on('connect', () => socketChat.emit('entrar', { token: Sessao.token() }))
   socketChat.on('mensagem', (msg) => {
     const meuId = Sessao.usuario().id

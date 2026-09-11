@@ -8,12 +8,15 @@
     "dist": "electron-builder"
   },
   "devDependencies": {
-    "electron": "^31.0.0",
-    "electron-builder": "^24.13.3"
+    "electron": "44.0.0",
+    "electron-builder": "26.15.3"
   },
   "build": {
     "appId": "com.smartdesk.agente",
     "productName": "SmartDesk Agente",
-    "win": { "target": "nsis", "icon": "logo.ico" }
+    "win": {
+      "target": "nsis",
+      "icon": "logo.ico"
+    }
   }
 }

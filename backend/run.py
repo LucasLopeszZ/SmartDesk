@@ -1,5 +1,8 @@
+from pathlib import Path
 from dotenv import load_dotenv
-load_dotenv()
+
+BACKEND_DIR = Path(__file__).resolve().parent
+load_dotenv(BACKEND_DIR / '.env')
 
 from app import create_app
 from app.extensions import socketio
@@ -7,7 +10,5 @@ from app.extensions import socketio
 app = create_app()
 
 if __name__ == '__main__':
-    # socketio.run em vez de app.run: precisa ser assim pra WebSocket funcionar.
-    # allow_unsafe_werkzeug=True é só pra desenvolvimento — em produção,
-    # isso roda atrás de gunicorn + eventlet (ver Dockerfile).
-    socketio.run(app, host='0.0.0.0', port=3000, debug=True, allow_unsafe_werkzeug=True)
+    # Servidor local de desenvolvimento. Render usa Gunicorn (render.yaml).
+    socketio.run(app, host='127.0.0.1', port=3000, debug=False, allow_unsafe_werkzeug=True)

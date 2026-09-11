@@ -1,41 +1,94 @@
-const { app, BrowserWindow, ipcMain } = require('electron')
-const path = require('path')
+const { app, BrowserWindow, ipcMain, dialog, safeStorage, shell } = require('electron')
+const path = require('node:path')
+const { pathToFileURL } = require('node:url')
 const { executarAcao, ACOES_IMPLEMENTADAS } = require('./src/systemActions')
-
-// O agente agora só abre a mesma interface web que roda no navegador
-// (servida pelo backend Flask) — nada de tela duplicada. A URL pode ser
-// trocada por variável de ambiente se o backend rodar em outra máquina.
-const APP_URL = process.env.SMARTDESK_APP_URL || 'http://localhost:3000'
-
-let janela
-
-function criarJanela() {
-  janela = new BrowserWindow({
-    width: 1000,
-    height: 700,
-    icon: path.join(__dirname, 'logo.ico'),
-    webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
-      contextIsolation: true,
-      nodeIntegration: false
-    }
-  })
-  janela.loadURL(`${APP_URL}/login.html`)
+const { api, login } = require('./src/apiClient')
+const { sessao, API_BASE_URL } = require('./src/config')
+const { createStore } = require('./src/offlineStore')
+const { createOfflineManager } = require('./src/offlineManager')
+const pages = ['login.html', 'index.html'].map(name => path.join(__dirname, 'renderer', name))
+const allowed = new Set(pages.map(file => pathToFileURL(file).href))
+let janela, offline, busy = false
+function validarRemetente(event) {
+  if (!janela || event.sender !== janela.webContents || event.senderFrame !== janela.webContents.mainFrame || !allowed.has(event.senderFrame.url)) throw new Error('Origem nao autorizada')
 }
-
-app.whenReady().then(criarJanela)
-
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit()
+function handle(name, fn) {
+  ipcMain.handle(name, (event, ...args) => { validarRemetente(event); return fn(...args) })
+}
+if (!app.requestSingleInstanceLock()) app.quit()
+else app.whenReady().then(() => {
+  try {
+    offline = createOfflineManager({
+      store: createStore(path.join(app.getPath('userData'), 'offline-v1.bin'), safeStorage),
+      server: API_BASE_URL, send: api, session: sessao
+    })
+    janela = new BrowserWindow({ width: 1000, height: 700, webPreferences: {
+      preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true
+    } })
+    janela.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+    for (const name of ['will-navigate', 'will-redirect']) janela.webContents.on(name, (event, url) => { if (!allowed.has(url)) event.preventDefault() })
+    janela.webContents.session.setPermissionRequestHandler((_w, _p, cb) => cb(false))
+    janela.loadFile(pages[0])
+    const timer = setInterval(() => offline.sync().catch(() => {}), 30000)
+    timer.unref()
+  } catch (e) { dialog.showErrorBox('SmartDesk offline', e.message); app.quit() }
 })
-
-// ------------------------------------------------------------------
-// Únicas duas coisas que o agente adiciona sobre a versão web pura:
-// 1) executar o comando de verdade no Windows
-// 2) informar a própria página quais ações têm execução real (pra
-//    mostrar a etiqueta "executa no PC" nos cards certos)
-// A página (frontend/usuario/app.js) decide sozinha, ao detectar
-// window.agente, se deve chamar isso ou só registrar como no navegador.
-// ------------------------------------------------------------------
-ipcMain.handle('executar-acao', async (event, tipo) => executarAcao(tipo))
-ipcMain.handle('acoes-implementadas', () => ACOES_IMPLEMENTADAS)
+app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit() })
+handle('login', async (email, senha) => {
+  if (busy) throw new Error('Aguarde a acao atual.')
+  busy = true
+  try {
+    const result = await login(email, senha)
+    offline.saveLogin(result.access_token, result.usuario)
+    janela.loadFile(pages[1])
+    offline.sync().catch(() => {})
+    return result.usuario
+  } finally { busy = false }
+})
+handle('continuar-offline', () => {
+  if (busy) throw new Error('Aguarde a acao atual.')
+  const user = offline.resume()
+  janela.loadFile(pages[1])
+  return user
+})
+handle('usuario-logado', () => sessao.usuario)
+handle('sair', () => {
+  if (busy) throw new Error('Aguarde a acao atual.')
+  offline.logout()
+  janela.loadFile(pages[0])
+})
+handle('status-offline', () => offline.status())
+handle('sincronizar', () => offline.sync())
+handle('historico-local', () => offline.history())
+handle('abrir-painel', () => shell.openExternal(API_BASE_URL.replace(/\/api$/, '') + '/login.html'))
+handle('criar-chamado-local', (body) => {
+  if (!body || typeof body.titulo !== 'string' || body.titulo.trim().length < 3 || body.titulo.length > 200 ||
+      !['hardware', 'impressora', 'rede', 'sistema'].includes(body.categoria) ||
+      (body.descricao != null && (typeof body.descricao !== 'string' || body.descricao.length > 10000))) throw new Error('Chamado invalido.')
+  const id = offline.enqueue('/chamados', { titulo: body.titulo.trim(), categoria: body.categoria, descricao: body.descricao || '' })
+  offline.sync().catch(() => {})
+  return { id }
+})
+handle('executar-acao', async tipo => {
+  if (!sessao.usuario) throw new Error('Entre na sua conta.')
+  if (!ACOES_IMPLEMENTADAS.includes(tipo)) throw new Error('Acao invalida')
+  if (busy) throw new Error('Ja existe uma acao em andamento.')
+  busy = true
+  try {
+    const { response } = await dialog.showMessageBox(janela, {
+      type: 'question', buttons: ['Cancelar', 'Executar'], defaultId: 0, cancelId: 0,
+      message: 'Permitir a acao "' + tipo + '" neste computador?',
+      detail: 'A acao altera ou consulta este computador. O resultado sera salvo localmente e enviado a sua conta quando houver conexao.'
+    })
+    if (response !== 1) return { resultado: 'falha', detalhes: 'Cancelado pelo usuario.', cancelado: true }
+    // Reserve durable storage BEFORE running a command. Disk failure must stop execution.
+    const id = offline.enqueue('/procedimentos', { tipo }, 'running')
+    let result
+    try { result = await executarAcao(tipo) } catch (e) { result = { resultado: 'falha', detalhes: String(e.message || e) } }
+    try { offline.finish(id, result) }
+    catch { return { ...result, avisoSincronizacao: true, detalhes: String(result.detalhes || '') + ' O resultado nao pode ser salvo; registro marcado como interrompido. Nao repita automaticamente.' } }
+    offline.sync().catch(() => {})
+    return { ...result, avisoSincronizacao: true }
+  } finally { busy = false }
+})
+handle('acoes-implementadas', () => ACOES_IMPLEMENTADAS)

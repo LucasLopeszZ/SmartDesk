@@ -1,11 +1,15 @@
 // Configuração central do agente. A URL da API pode ser sobrescrita por
 // variável de ambiente — útil se o backend rodar em outro computador da
-// rede em vez de localhost.
-const API_BASE_URL = process.env.SMARTDESK_API_URL || 'http://localhost:3000/api'
+// rede em vez de localhost. Padroniza o loopback em 127.0.0.1 para
+// evitar o mismatch de resolução IPv4/IPv6 do Windows em fetch().
+const API_BASE_URL = (process.env.SMARTDESK_API_URL || ((process.env.SMARTDESK_APP_URL || 'http://127.0.0.1:3000').replace(/\/$/, '') + '/api')).replace(/\/$/, '')
+const endpoint = new URL(API_BASE_URL)
+if (endpoint.username || endpoint.password || endpoint.search || endpoint.hash || endpoint.pathname !== '/api' ||
+    (endpoint.protocol !== 'https:' && !(endpoint.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(endpoint.hostname)))) {
+  throw new Error('Configure uma API HTTPS valida (HTTP somente local).')
+}
 
-// "Sessão" simples em memória (o agente fica aberto o tempo todo, então
-// não precisa persistir em disco por enquanto — perde o login se fechar
-// o programa, o que é aceitável pra esse estágio do projeto).
+// Sessao ativa em memoria; persistencia protegida controlada por offlineManager.
 const sessao = {
   token: null,
   usuario: null,

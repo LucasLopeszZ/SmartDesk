@@ -1,7 +1,7 @@
-from flask import Flask, send_from_directory
+from flask import Flask, send_from_directory, abort
 import os
 from app.config import Config
-from app.extensions import db, jwt, socketio, cors
+from app.extensions import db, jwt, socketio, cors, limiter
 
 FRONTEND_DIR = os.path.join(os.path.dirname(__file__), '..', '..', 'frontend')
 
@@ -9,12 +9,43 @@ FRONTEND_DIR = os.path.join(os.path.dirname(__file__), '..', '..', 'frontend')
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
+    if not app.config['JWT_SECRET_KEY'] or len(app.config['JWT_SECRET_KEY']) < 32:
+        raise RuntimeError('Configure JWT_SECRET_KEY com pelo menos 32 caracteres aleatorios.')
+    uri = app.config['SQLALCHEMY_DATABASE_URI']
+    if uri.startswith(('postgres://', 'postgresql://')):
+        app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql+psycopg://' + uri.split('://', 1)[1]
+    if os.environ.get('RENDER') and uri.startswith('sqlite:'):
+        raise RuntimeError('No Render, configure DATABASE_URL com um banco PostgreSQL persistente.')
+    if '*' in app.config['CORS_ORIGINS']:
+        raise RuntimeError('CORS_ORIGINS deve listar origens explicitas.')
+
+    from app.validation import validate_body
+    app.before_request(validate_body)
 
     # Conecta as extensões (definidas em extensions.py) a este app
     db.init_app(app)
     jwt.init_app(app)
+    limiter.init_app(app)
     cors.init_app(app, origins=app.config['CORS_ORIGINS'])
-    socketio.init_app(app)
+    socketio.init_app(app, async_mode='threading', cors_allowed_origins=app.config['CORS_ORIGINS'] or None, max_http_buffer_size=65536)
+
+    @jwt.token_verification_loader
+    def validar_usuario(header, payload):
+        from app.models import Usuario
+        identity = payload.get('sub')
+        if not isinstance(identity, str) or not identity.isdigit():
+            return False
+        user = db.session.get(Usuario, int(identity))
+        return user is not None and user.papel in ('usuario', 'tecnico') and user.papel == payload.get('papel')
+
+    @app.after_request
+    def security_headers(response):
+        response.headers['X-Content-Type-Options'] = 'nosniff'
+        response.headers['X-Frame-Options'] = 'DENY'
+        response.headers['Referrer-Policy'] = 'same-origin'
+        if response.is_json:
+            response.headers['Cache-Control'] = 'no-store'
+        return response
 
     # Cada "blueprint" é um grupo de rotas de uma área (auth, chamados...).
     # Registrar aqui é o que efetivamente liga as rotas ao app.
@@ -34,7 +65,10 @@ def create_app():
 
     # Registra os eventos de WebSocket (o import por si só já conecta
     # os handlers @socketio.on(...) ao socketio importado acima)
-    from app.chat import socket_events  # noqa: F401
+    from app.chat import socket_events
+    socketio.on_event('entrar', socket_events.ao_entrar)
+    socketio.on_event('mensagem', socket_events.ao_receber_mensagem)
+    socketio.on_event('disconnect', socket_events.ao_sair)
 
     @app.get('/health')
     def health():
@@ -48,6 +82,11 @@ def create_app():
 
     @app.get('/<path:caminho>')
     def arquivos_frontend(caminho):
+        allowed = {'login.html', 'login.js', 'usuario/index.html', 'usuario/app.js',
+                   'tecnico/index.html', 'tecnico/app.js', 'shared/api.js',
+                   'shared/chat.js', 'shared/toast.js', 'shared/style.css'}
+        if caminho not in allowed:
+            abort(404)
         return send_from_directory(FRONTEND_DIR, caminho)
 
     with app.app_context():

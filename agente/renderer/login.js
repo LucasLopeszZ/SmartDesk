@@ -13,3 +13,7 @@ document.getElementById('form-login').addEventListener('submit', async (evento) 
     erro.textContent = e.message
   }
 })
+
+document.getElementById('continuar-offline').addEventListener('click', async () => {
+  try { await window.agente.continuarOffline() } catch (e) { document.getElementById('mensagem-erro').textContent = e.message }
+})

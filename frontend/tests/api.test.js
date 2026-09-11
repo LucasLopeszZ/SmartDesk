@@ -43,7 +43,7 @@ test('api envia JSON e token e retorna resposta', async () => {
   const resultado = await api('/chamados', { method: 'POST', body: { titulo: 'Teste' } })
 
   assert.deepEqual(resultado, { ok: true })
-  assert.equal(chamada.url, 'http://localhost:3000/api/chamados')
+  assert.equal(chamada.url, '/api/chamados')
   assert.equal(chamada.opcoes.headers.Authorization, 'Bearer token')
   assert.equal(chamada.opcoes.body, '{"titulo":"Teste"}')
 })
@@ -56,4 +56,32 @@ test('api redireciona e lança erro quando a sessão expira', async () => {
   await assert.rejects(() => api('/privado'), { message: 'Sessão expirada' })
   assert.equal(Sessao.token(), null)
   assert.equal(window.location.href, '/login.html')
+})
+
+
+test('escapeHtml neutraliza tags, atributos e aspas', () => {
+  const context = { window: {}, sessionStorage: {} }
+  vm.createContext(context)
+  vm.runInContext(fs.readFileSync('shared/api.js', 'utf8'), context)
+  assert.equal(context.escapeHtml(`<img src=x onerror="alert('x')">&`), '&lt;img src=x onerror=&quot;alert(&#39;x&#39;)&quot;&gt;&amp;')
+})
+
+test('painel tecnico escapa dados e conecta conversa sem codigo no atributo', async () => {
+  const attack = `<img src=x onerror="alert('x')">`
+  const tbody = { innerHTML: '', querySelectorAll: () => [] }
+  const context = {
+    Sessao: { estaLogado: () => true, usuario: () => ({ nome: 'Tecnico' }) },
+    window: { location: {} },
+    document: { getElementById: () => tbody },
+    api: async () => [{ nome: attack, maquina: attack, usuario_id: 1, chamados_abertos: 0 }]
+  }
+  vm.createContext(context)
+  // Carrega a funcao compartilhada sem substituir os stubs de sessao/API.
+  vm.runInContext(fs.readFileSync('shared/api.js', 'utf8').split('function escapeHtml')[1].replace(/^/, 'function escapeHtml'), context)
+  const source = fs.readFileSync('tecnico/app.js', 'utf8')
+  vm.runInContext(source.slice(0, source.lastIndexOf("mostrarPagina('maquinas'")), context)
+  await context.carregarMaquinas()
+  assert.ok(!tbody.innerHTML.includes('<img'))
+  assert.ok(!tbody.innerHTML.includes('onclick='))
+  assert.ok(tbody.innerHTML.includes('&lt;img'))
 })

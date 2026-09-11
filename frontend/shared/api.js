@@ -5,9 +5,8 @@
 // tratados de um jeito só.
 // ============================================================
 
-// Se um dia o backend rodar em outro endereço (ex: servidor real),
-// só muda essa constante.
-const API_BASE = 'http://localhost:3000/api'
+// API na mesma origem da pagina (local ou Render).
+const API_BASE = '/api'
 
 const Sessao = {
   salvar(token, usuario) {
@@ -55,4 +54,19 @@ async function api(caminho, opcoes = {}) {
     throw new Error(dados.erro || `Erro ${resposta.status}`)
   }
   return dados
+}
+
+// Escapa caracteres que teriam significado especial em HTML, evitando
+// que um dado digitado por alguém (título de chamado, nome, etc.) seja
+// interpretado como código ao ser inserido via innerHTML. Toda vez que
+// um valor que veio de um input de usuário entra num template `${...}`
+// dentro de innerHTML, ele passa por aqui primeiro.
+function escapeHtml(valor) {
+  if (valor === null || valor === undefined) return ''
+  return String(valor)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
 }

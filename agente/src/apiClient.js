@@ -1,36 +1,20 @@
 const { API_BASE_URL, sessao } = require('./config')
-
-// Wrapper de chamadas à API — mesma ideia do shared/api.js do frontend
-// web, só que rodando no processo principal do Electron (Node), não no
-// navegador. Node 18+ já tem fetch nativo, não precisa instalar nada.
 async function api(caminho, opcoes = {}) {
-  const resposta = await fetch(`${API_BASE_URL}${caminho}`, {
-    ...opcoes,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(sessao.token ? { Authorization: `Bearer ${sessao.token}` } : {}),
-      ...opcoes.headers
-    },
-    body: opcoes.body ? JSON.stringify(opcoes.body) : undefined
-  })
-
+  const { token = sessao.token, ...request } = opcoes
+  let resposta
+  try {
+    resposta = await fetch(API_BASE_URL + caminho, {
+      ...request, signal: AbortSignal.timeout(10000),
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+      body: request.body ? JSON.stringify(request.body) : undefined
+    })
+  } catch { throw new Error('Servidor indisponivel. Os registros locais permanecem salvos.') }
   const dados = await resposta.json().catch(() => ({}))
-  if (!resposta.ok) {
-    throw new Error(dados.erro || `Erro ${resposta.status}`)
-  }
+  if (!resposta.ok) throw Object.assign(new Error(dados.erro || 'Falha na API: ' + resposta.status), { status: resposta.status })
   return dados
 }
-
 async function login(email, senha) {
-  const resposta = await api('/auth/login', { method: 'POST', body: { email, senha } })
-  sessao.salvar(resposta.access_token, resposta.usuario)
-  return resposta.usuario
+  if (typeof email !== 'string' || typeof senha !== 'string') throw new Error('Credenciais invalidas')
+  return api('/auth/login', { method: 'POST', token: null, body: { email, senha } })
 }
-
-// Registra no histórico que uma ação de reparo foi executada — chamado
-// depois que o comando de sistema já rodou de verdade.
-function registrarProcedimento(tipo, resultado, detalhes) {
-  return api('/procedimentos', { method: 'POST', body: { tipo, resultado, detalhes } })
-}
-
-module.exports = { login, registrarProcedimento }
+module.exports = { api, login }
