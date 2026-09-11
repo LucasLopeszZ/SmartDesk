@@ -55,3 +55,7 @@ Os testes do agente simulam Electron e ações do sistema. Não houve teste de i
 Foram executados e passaram 35 testes Python, 15 testes do agente e 5 testes do frontend (55 no total). A suíte do agente inclui persistência após reinício, resposta de rede perdida, UUID estável, expiração, isolamento por conta, falha de gravação, arquivo corrompido, servidor antigo e IPC. A API foi testada para replay sem duplicação, conflito de conteúdo, isolamento e horário original.
 
 Também foi verificada a sintaxe dos scripts do agente. Os testes de armazenamento usam substituto de safeStorage, sem testar DPAPI real. Não foram executados comandos de reparo, instalador ou deploy. A validação manual do fluxo no Electron Windows permanece pendente. Consulte [[Modo-Offline]].
+
+## 2026-09-10 ? Primeira publica??o real
+
+55 testes locais passaram (35 backend, 5 frontend, 15 agente). Render confirmou deploy Live do commit c07fd69. Verifica??es HTTP externas: health/p?gina inicial/api.js 200; usu?rios sem token e login fict?cio inexistente 401. A consulta de usu?rio no PostgreSQL ocorreu sem erro. Sem cria??o de dados de teste. Login v?lido, chamados, chat e Electron em produ??o continuam pendentes. Detalhes em [[Hospedagem-Render]].

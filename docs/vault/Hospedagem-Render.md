@@ -1,4 +1,4 @@
-﻿---
+---
 tags: [smartdesk, hospedagem, render]
 ---
 
@@ -46,7 +46,7 @@ Instale dependencias com `npm ci` dentro de agente e configure SMARTDESK_APP_URL
 - O limitador de login usa memoria: 5 tentativas por email/minuto e 30 no total/minuto. Reinicios zeram os contadores. Mantenha um unico worker; para ampliar a aplicacao, use armazenamento compartilhado e reveja esses limites.
 - O servidor cria tabelas em um banco vazio. Alteracoes futuras de estrutura exigem migracoes; create_all nao migra tabelas existentes.
 - Valide login, perfis, criacao de chamado e chat entre duas contas depois de implantar. Configure backups no provedor do banco.
-- Esta preparacao nao publicou o projeto e nao foi testada contra um PostgreSQL real ou um servico Render.
+- Publicado e verificado no Render em 2026-09-10, conforme registro abaixo. Login autenticado, chamados e chat em produ??o ainda aguardam a primeira conta.
 
 Fontes oficiais consultadas: https://render.com/docs/free e https://flask-socketio.readthedocs.io/en/latest/deployment.html.
 
@@ -123,3 +123,15 @@ O formulário mantém SmartDesk/main, Free, Ohio, comandos de build/start e /hea
 
 Os 55 testes automatizados passaram antes da publicação. Banco local e caches foram removidos do índice Git, preservados no computador; histórico anterior não foi reescrito. Configuração e modo offline descritos em [[Modo-Offline]] e [[Seguranca]]. O deploy real e a criação do primeiro técnico ainda aguardam execução.
 
+
+## 2026-09-10 ? Publica??o conclu?da
+
+- URL p?blica: https://smartdesk-071s.onrender.com
+- Servi?o: `srv-dahkjs1594qs73fd27b0`, plano Free.
+- Deploy: `dep-dahkjsh594qs73fd295g`, estado confirmado **Deploy succeeded | Live**.
+- C?digo: commit `c07fd6993a3082eec859dc53e7915b601d29fd87`, enviado para `main` no GitHub.
+- Build e inicializa??o conclu?dos; Python 3.12.10 e Gunicorn confirmados nos logs.
+- Verifica??es externas: `/health` HTTP 200 com `status: ok`; `/` e `/shared/api.js` HTTP 200; `/api/auth/usuarios` sem token HTTP 401; login com conta fict?cia inexistente HTTP 401. Esta ?ltima rota consulta a tabela de usu?rios e evidencia conex?o operacional com o PostgreSQL configurado. Nenhuma conta ou chamado foi criado pelos testes.
+- O banco come?ou vazio conforme solicitado; a inicializa??o executou `create_all`. N?o houve importa??o do SQLite.
+
+Pend?ncias: criar o primeiro t?cnico pelo procedimento desta nota, testar login v?lido, chamados e chat entre contas e configurar/testar o Electron com a URL p?blica. O cadastro inicial exige que o usu?rio escolha suas credenciais; nenhuma senha foi gerada ou registrada nesta entrega. Auto-Deploy foi configurado Off no formul?rio; atualiza??es posteriores de c?digo devem ser publicadas manualmente.

@@ -379,3 +379,11 @@ Os próximos registros informarão o resultado dos testes, envio e deploy efetiv
 
 Validação antes do envio: 35 testes backend, 5 frontend e 15 agente passaram (55 no total). git diff --check sem erros; referências internas do cofre sem destinos ausentes. Varredura dos arquivos candidatos não encontrou bancos/caches versionados, arquivos de ambiente privados ou os padrões de credenciais verificados. Essa varredura não constitui garantia de ausência de todos os segredos. HEAD e origin/main estavam alinhados após fetch. Deploy e conexão PostgreSQL ainda pendentes.
 
+
+## 2026-09-10 ? GitHub atualizado e Render publicado
+
+Motivo: concluir a hospedagem gratuita autorizada pelo usu?rio. Commit c07fd69 enviado para main sem reescrever o hist?rico. Criado o servi?o Render Free e publicado o c?digo, com estado Live confirmado. URL e identificadores em [[Hospedagem-Render]].
+
+Arquivos afetados nesta conclus?o: Hospedagem-Render.md, Registro-de-Alteracoes.md e Testes-e-Validacao.md. Mudan?a de comportamento: aplica??o acess?vel publicamente por HTTPS, com PostgreSQL externo configurado e sem migra??o de dados locais.
+
+Valida??o executada: build e in?cio no Render, health 200, p?gina inicial e JavaScript 200, rota protegida sem token 401 e login inexistente 401 ap?s consulta ao banco. Nenhum registro de neg?cio inserido. Pendentes primeiro t?cnico, teste autenticado, chat e agente instalado. Nenhum segredo inclu?do na documenta??o.
