@@ -139,3 +139,11 @@ Pend?ncias: criar o primeiro t?cnico pelo procedimento desta nota, testar login 
 ## 2026-09-10 ? Ajuste da mensagem de entrada
 
 Corrigida localmente a mensagem enganosa de sess?o expirada quando o login ? recusado. O banco novo ainda precisa da primeira conta t?cnica; contas do SQLite local n?o foram migradas. Seis testes frontend passaram. Deploy da corre??o pendente neste registro. Ver [[Frontend]].
+
+## 2026-09-11 - Transferencia dos dados locais autorizada
+
+A decisao atual substitui a escolha de banco vazio: transferir os dados locais para o Neon. O utilitario backend/migrate_to_neon.py faz backup, valida e transfere apenas para destino sem registros. Preserva IDs, relacionamentos e hashes de senha; as senhas locais continuam sendo as credenciais das contas migradas. Nao mescla nem apaga dados existentes no destino. Durante a transferencia, fechar o backend local e evitar novas operacoes no site.
+
+Na raiz do projeto, abrir Migrar-para-Neon.cmd. Colar somente a URL PostgreSQL do Neon no prompt oculto (sem prefixo psql e sem aspas). O lancador nao grava a URL. O script usa uma transacao para inserir e conferir o conteudo e cancela se houver divergencia. A simulacao ja passou e o backup local foi criado, mas a transferencia real ainda NAO ocorreu por faltar a conexao no prompt. A recusa de destino ocupado exige avaliar os dados existentes antes de tentar novamente.
+
+O Electron passa a usar https://smartdesk-071s.onrender.com por padrao. Variaveis SMARTDESK_APP_URL/SMARTDESK_API_URL existentes prevalecem e devem ser removidas ou ajustadas se apontarem ao localhost. Instala??es antigas precisam ser atualizadas. Sessoes offline antigas ficam isoladas pelo servidor e nao sao automaticamente migradas; entrar novamente na conta da nuvem. Publicacao anterior da correcao de login confirmada por HTTP nesta data.

@@ -15,7 +15,7 @@ async function carregarHistoricoAgente() {
     card.className = 'card'
     const text = document.createElement('p')
     text.style.whiteSpace = 'pre-wrap'
-    text.textContent = (r.tipo || r.titulo) + ' — ' + labels[r.state] + '\n' +
+    text.textContent = (r.tipo || r.titulo) + ' — ' + labels[r.state] + (r.resultado ? ' | Resultado: ' + r.resultado : '') + '\n' +
       new Date(r.createdAt).toLocaleString('pt-BR') + '\n' + (r.detalhes || r.descricao || '') + (r.error ? '\n' + r.error : '')
     card.appendChild(text)
     area.appendChild(card)
@@ -45,3 +45,17 @@ window.addEventListener('online', () => window.agente.sincronizar().then(atualiz
 setInterval(() => atualizarStatus().catch(() => {}), 5000)
 atualizarStatus().catch(() => {})
 
+
+let saindo = false
+async function sairDoAgente() {
+  if (saindo) return
+  saindo = true
+  const button = document.getElementById('nav-sair')
+  button.textContent = 'SAINDO...'
+  try {
+    await window.agente.sair()
+  } catch (error) {
+    toast('Nao foi possivel sair. Tente novamente. ' + error.message)
+    button.textContent = 'SAIR'
+  } finally { saindo = false }
+}

@@ -4,7 +4,7 @@ async function api(caminho, opcoes = {}) {
   let resposta
   try {
     resposta = await fetch(API_BASE_URL + caminho, {
-      ...request, signal: AbortSignal.timeout(10000),
+      ...request, signal: AbortSignal.timeout(90000),
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
       body: request.body ? JSON.stringify(request.body) : undefined
     })

@@ -120,3 +120,16 @@ def test_only_public_frontend_assets_are_served(client):
     assert client.get('/shared/api.js').status_code == 200
     assert client.get('/tests/api.test.js').status_code == 404
     assert client.get('/package.json').status_code == 404
+
+
+def test_local_fontawesome_assets_are_public_but_other_vendor_files_are_not(client):
+    prefix = '/shared/vendor/fontawesome/'
+    for asset in ('css/fontawesome.min.css', 'css/solid.min.css',
+                  'webfonts/fa-solid-900.woff2', 'LICENSE.txt'):
+        response = client.get(prefix + asset)
+        assert response.status_code == 200
+        assert response.data
+    assert client.get(prefix + 'css/solid.min.css').mimetype == 'text/css'
+    assert client.get(prefix + 'webfonts/fa-solid-900.woff2').data[:4] == b'wOF2'
+    assert client.get(prefix + 'metadata/icons.json').status_code == 404
+    assert client.get(prefix + '../../api.js').status_code == 404

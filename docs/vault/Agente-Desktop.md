@@ -6,7 +6,7 @@ tags: [smartdesk, agente, electron]
 
 Ver também: [[Arquitetura]] · [[Frontend]] · [[Seguranca]] · [[Testes-e-Validacao]]
 
-O Electron carrega a interface web do Flask. `SMARTDESK_APP_URL` define o servidor; o padrão local é `http://localhost:3000`. Na hospedagem, use a URL HTTPS do Render.
+O Electron carrega páginas locais para funcionar offline. `SMARTDESK_API_URL` ou `SMARTDESK_APP_URL` configuram a API; o padrão atual é o servidor HTTPS do Render. Painel técnico e chat online ficam no portal. Consulte [[Modo-Offline]].
 
 ## Proteções implementadas
 
@@ -14,7 +14,7 @@ O Electron carrega a interface web do Flask. `SMARTDESK_APP_URL` define o servid
 - HTTPS obrigatório fora de localhost/127.0.0.1.
 - Navegação e redirecionamento externos bloqueados; novas janelas negadas.
 - Solicitações de permissão do conteúdo negadas.
-- IPC aceita somente a janela esperada, seu frame principal e a origem configurada.
+- IPC aceita somente a janela esperada, seu frame principal e os arquivos locais de login/painel permitidos.
 - Somente ações próprias da lista permitida podem ser executadas.
 - Um diálogo nativo solicita confirmação antes da execução; cancelar impede a ação.
 
@@ -30,16 +30,48 @@ As respostas de `info-sistema` e `testar-conexao` em `agente/src/systemActions.j
 
 No renderer local do agente, o bloco de rodapé “SUPORTE ONLINE” deixa de invocar `window.agente.sair()` e passa a abrir a caixa do chat flutuante do desktop, com o elemento `id="chat-flutuante"` presente no HTML do Electron e o botão com `id="btn-suporte-online"` apontando para o fluxo de abertura em `app.js`. O fecho de fechar o painel e o envio local de mensagem também ficam protegidos pelo `chat-form` e pelo `chat-fechar`, evitando a regressão de logout por confusão de ids entre UI e ação do agente.
 
-## Separação de perfil no login
+## Perfis e entrada local
 
-O login do Electron deve respeitar o perfil informado pelo backend. Quando a API entrega `usuario.papel === 'tecnico'`, o `main.js` carrega o HTML técnico em `frontend/tecnico/index.html`; quando o papel é `usuario`, o fluxo carrega `frontend/usuario/index.html`. Esse contrato impede o painel técnico de se confundir com o perfil de usuário e mantém a regra de conta separada descrita na documentação do cofre.
+O login abre o painel local do agente; acesso ao painel técnico ocorre no portal. O backend continua verificando o perfil nas rotas, conforme [[Perfis-de-Acesso]]. A sessão e a fila permanecem isoladas por servidor e conta.
 
 ## Dependências e distribuição
 
 Electron 44.0.0 e electron-builder 26.15.3 estão fixados no manifesto e no lock. A atualização foi feita sem executar scripts de instalação, em modo package-lock-only. O instalador e o funcionamento nativo do Electron atualizado ainda precisam de validação manual antes da distribuição.
 
-A fila offline continua pendente. Arquivos antigos de renderer e cliente não foram removidos nesta revisão; a entrada atual é `agente/main.js`.
+A fila offline está implementada; a entrada atual é `agente/main.js`. Detalhes e limitações em [[Modo-Offline]].
 
 ## Modo offline atual
 
 O agente carrega seu próprio renderer local para não depender do servidor ao iniciar. Sessão protegida, chamados, histórico e fila de sincronização estão implementados; funcionamento, limitações e política de dados em [[Modo-Offline]]. Painel técnico e chat ficam no portal online, acessível por botão no agente. Essa descrição substitui o fluxo anterior de carregar páginas frontend locais por perfil.
+
+## 2026-09-11 - Nuvem como destino padrao e comandos Windows
+
+O destino padrao agora e o Render; variaveis explicitas continuam permitindo desenvolvimento local. Espera da API ampliada para 90 segundos devido a inicializacao do plano gratuito. Sem conexao, permanece o mecanismo offline existente.
+
+Comandos PowerShell usam argumento codificado, sem passagem por cmd, preservando filtros com aspas e variaveis como $_. Correcao de calculo do espaco livre. Reparos elevados conferem o codigo de saida e nao registram sucesso se a elevacao/comando falhar. O usuario precisa aceitar UAC quando solicitado. Verificacao de disco usa /scan; arquivos temporarios de resultado sao unicos e removidos individualmente.
+
+Testes simulados passaram; nenhum reparo real nem instalador foi executado. Permanecem pendentes ensaios de UAC e revisao das demais funcoes, especialmente acoes cujos nomes prometem mais do que os comandos implementam (impressora, velocidade e compactacao). Reparos continuam exclusivos do computador com Electron; o navegador nao executa comandos Windows.
+
+## 2026-09-11 - Encerramento de sessao durante reparos
+
+Sair remove o acesso offline e retorna ao login sem interromper um comando Windows ja iniciado. O resultado fica no registro da conta original para envio apos novo login. Enquanto o comando termina, nova entrada fica bloqueada. Se sair enquanto a confirmacao ainda esta aberta, o comando nao inicia. Falhas ao sair sao exibidas, e cliques repetidos sao ignorados durante a solicitacao. Validado por testes simulados; requer carregar a nova versao do Electron.
+
+## 2026-09-13 — Revisão dos reparos e resultados
+
+O catálogo completo, causas de erro e limites de execução estão em [[Reparos-Windows]], fonte atual para os 36 comandos. Todos usam PowerShell por execFile. Reparos administrativos pedem UAC; cada etapa nativa confere o código de saída e conserva o diagnóstico. A limpeza de temporários preserva a raiz, itens recentes e links, e registra falhas parciais.
+
+As interfaces web e desktop descrevem o que realmente é feito: gerenciar driver/padrão abre configurações; latência não é velocidade de download; consulta de impressora não mede toner; listagem não compacta arquivos. IDs existentes são mantidos no histórico offline.
+
+O retorno `salvoLocalmente` separa a execução do reparo da gravação do resultado. O renderer não anuncia sucesso de reparo só porque o registro foi salvo, nem diz que salvou se o disco falhou. O histórico mostra separadamente resultado e estado de sincronização.
+
+Para usar alterações locais, reinicie o agente após concluir ações ativas. A instalação já distribuída só muda quando um novo instalador é gerado e instalado. Nenhum instalador ou deploy foi produzido nesta entrega.
+
+## 2026-09-13 — Espera no login do Electron
+
+A tela ignora reenvios por clique/Enter, desabilita Entrar e informa espera de até 90 segundos. Após falha, libera nova tentativa e remove o prefixo interno do erro IPC. O botão offline ausente não interrompe o script. O processo principal distingue login pendente de reparo ativo; entrar após logout continua bloqueado até concluir o reparo para preservar a conta do registro.
+
+Validação: 38 testes do agente passaram, incluindo login lento, nova tentativa após erro e entrada bloqueada durante reparo/liberada após conclusão. Login real e geração de instalador pendentes. Reinicie o agente local após concluir reparos ativos; instalações distribuídas exigem novo instalador. Ver [[Registro-de-Alteracoes]].
+
+## 2026-09-14 — Ícones locais padronizados
+
+A integração local adicionada pelo usuário foi preservada e ajustada para carregar apenas o CSS base e o estilo sólido do Font Awesome Free 7.3.1. Início, chamados, histórico, saída e suporte usam ícones sólidos com rótulos visíveis, aria-hidden, largura fixa e 12 px de espaçamento. Os arquivos em renderer/vendor/fontawesome acompanham o Electron e dispensam internet para exibir ícones. Arquivos adicionais já copiados pelo usuário não foram removidos. Guia de integração e atualização em [[Frontend]]. Reinicie a execução local para carregar o HTML; uma instalação distribuída exige novo instalador.

@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <title>SmartDesk — Técnico</title>
 <link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="../shared/vendor/fontawesome/css/fontawesome.min.css">
+<link rel="stylesheet" href="../shared/vendor/fontawesome/css/solid.min.css">
 </head>
 <body>
 
@@ -13,14 +15,14 @@
             <img src="../shared/img/logo.png" onerror="this.style.display='none'">
             <div class="usuario-logado" id="nome-usuario"></div>
             <div class="menu">
-                <a id="nav-maquinas" onclick="mostrarPagina('maquinas', this)">MÁQUINAS</a>
-                <a id="nav-chamados" onclick="mostrarPagina('chamados', this)">CHAMADOS</a>
-                <a id="nav-relatorio" onclick="mostrarPagina('relatorio', this)">RELATÓRIO</a>
-                <a id="nav-cadastro" onclick="mostrarPagina('cadastro', this)">CADASTRO</a>
-                <a onclick="Sessao.limpar(); window.location.href='../login.html'">SAIR</a>
+                <a id="nav-maquinas" onclick="mostrarPagina('maquinas', this)"><i class="fa-solid fa-computer" aria-hidden="true"></i>MÁQUINAS</a>
+                <a id="nav-chamados" onclick="mostrarPagina('chamados', this)"><i class="fa-solid fa-ticket" aria-hidden="true"></i>CHAMADOS</a>
+                <a id="nav-relatorio" onclick="mostrarPagina('relatorio', this)"><i class="fa-solid fa-chart-column" aria-hidden="true"></i>RELATÓRIO</a>
+                <a id="nav-cadastro" onclick="mostrarPagina('cadastro', this)"><i class="fa-solid fa-user-plus" aria-hidden="true"></i>CADASTRO</a>
+                <a onclick="Sessao.limpar(); window.location.href='../login.html'"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>SAIR</a>
             </div>
         </div>
-        <div class="rodape" onclick="toggleChat()" role="button" tabindex="0">SUPORTE ONLINE</div>
+        <div class="rodape" id="btn-suporte-online" onclick="toggleChat()" role="button" tabindex="0"><i class="fa-solid fa-headset" aria-hidden="true"></i>SUPORTE ONLINE</div>
     </div>
 
     <div class="content" id="main-content"></div>

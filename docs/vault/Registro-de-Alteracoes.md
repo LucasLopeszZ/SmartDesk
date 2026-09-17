@@ -10,6 +10,33 @@ Ver também: [[Índice]] · [[Seguranca]] · [[Hospedagem-Render]] · [[Testes-e
 
 Toda alteração no projeto deve ser documentada neste cofre na mesma entrega. Registrar data, motivo, arquivos afetados, comportamento anterior e atual, validação e pendências. Atualizar também as notas temáticas e o [[Índice]] quando necessário. Não registrar senhas, tokens ou dados pessoais. Resultados de testes devem indicar o que foi realmente executado; preparação não significa publicação.
 
+## 2026-09-10 — Padronização do suporte online do chat compartilhado
+
+Data local de São Paulo. O ajuste garante que o rodapé de suporte em qualquer painel web do SmartDesk crie e abra o painel de chat compartilhado do módulo `frontend/shared/chat.js`, evitando o comportamento de `toggleChat()` ficar dependente de um `iniciarChat()` anterior e permitindo a abertura do suporte com um único clique na sidebar, sem depender de um HTML inline diferente por perfil.
+
+### Arquivos afetados
+
+| Arquivos | Alteração e motivo |
+| --- | --- |
+| `frontend/shared/chat.js` | Centraliza a criação do `chat-painel`, registra o formulário local e faz `toggleChat()` criar a caixa automaticamente quando o painel existe no DOM e ainda não foi montado. |
+| `frontend/tecnico/index.html` | Mantém o rodapé de suporte com `id="btn-suporte-online"` para o mesmo seletor de suporte usado em qualquer perfil. |
+| `frontend/usuario/index.html` | Mantém o rodapé de suporte com `id="btn-suporte-online"` para sincronizar o botão com o chat compartilhado. |
+
+### Alteração de comportamento
+
+| Área | Comportamento anterior | Comportamento atual |
+| --- | --- | --- |
+| Suporte online em web | O botão do rodapé só alternava o `chat-painel` quando a conversa já tiver sido iniciada com `iniciarChat()`. | O rodapé usa `toggleChat()` e o módulo de chat cria o painel em memória quando ele ainda não existe, preservando o fluxo de abertura consistente entre os painéis. |
+| Painel de chat | O formulário ficava preso ao percurso de montagem do `iniciarChat()` e não era reutilizável como caixa de apoio. | A caixa de chat passa a ser gerada por um gerador compartilhado com o mesmo namespace (`chat-painel`, `chat-form`, `chat-fechar`). |
+
+### Validação executada
+
+- Validação estática do arquivo de chat compartilhado com `get_errors` em `frontend/shared/chat.js` retornou `No errors found`. A execução do front web não foi iniciada nesta sessão, então a verificação é de estrutura e encaixe do fluxo, não de cenário de navegador completo.
+
+### Pendências
+
+- Validar o clique do botão de suporte em ambos os perfis no navegador com uma sessão real autenticada e um técnico existente.
+
 ## 2026-09-10 — Padronização de loopback do agente e correção de fetch no login
 
 Data local de São Paulo. O ajuste remove a resolução implícita de `localhost` em favor de `127.0.0.1` nos caminhos de configuração do agente e do aplicativo principal. Essa troca reduz o erro de rede que aparece como `Error invoking remote method 'login': TypeError: fetch failed`, porque o Flask local sob `backend/run.py` fica ligado em `127.0.0.1:3000`, enquanto a origem da aplicação do Electron vinha por `http://localhost:3000/api` e causava mismatch no loopback do Windows.
@@ -391,3 +418,65 @@ Valida??o executada: build e in?cio no Render, health 200, p?gina inicial e Java
 ## 2026-09-10 ? Mensagem de login recusado
 
 Motivo: usu?rio relatou sess?o encerrada na entrada do site. Identificado tratamento gen?rico de HTTP 401 em frontend/shared/api.js que confundia credenciais recusadas com sess?o expirada. Corrigida a exce??o para /auth/login: mostra o erro da API, sem redirecionar; demais rotas continuam limpando a sess?o em 401. Acrescentado teste em frontend/tests/api.test.js. Valida??o: 6 testes frontend passaram, incluindo expira??o real e login recusado. Publica??o desta corre??o e cria??o do primeiro t?cnico ainda pendentes. Notas atualizadas: [[Frontend]] e [[Hospedagem-Render]].
+
+## 2026-09-11 - Preparacao de migracao definitiva e reparos Windows
+
+Usuario alterou a escolha anterior: transferir dados SQLite para Neon e usar Render como principal. Arquivos: backend/migrate_to_neon.py, backend/tests/test_migration.py, Migrar-para-Neon.cmd, agente/src/config.js, apiClient.js, systemActions.js e agente/tests/systemActions.test.js. Motivo: falhas de entrada, comandos de sistema, drives e armazenamento.
+
+Implementado: destino padrao do Electron no Render, espera de API de 90s para partida do servico gratuito; PowerShell via execFile/EncodedCommand para evitar problemas de aspas; campos FreeSpace/Size corrigidos; elevacao com UAC e codigo de saida conferido para SFC/DISM, verificacao de disco, otimizacao, Update, spooler e horario. CHKDSK usa /scan na unidade do sistema, sem pergunta interativa de /f. Outros comandos ainda exigem revisao; nao declarar todas as funcoes validadas.
+
+Migrador: backup consistente, leitura sem alterar origem, contagens, validacao de integridade, destino PostgreSQL com TLS, bloqueio das tabelas, recusa de destino nao vazio, transacao, preservacao de IDs/hashes e comparacao de conteudo. Reinicia sequencias para novos IDs. Nao importa senhas em texto. Backup .db permanece ignorado no Git. Nenhum dado enviado nesta etapa.
+
+Validacao: simulacao no SQLite real passou; 4 usuarios, 1 chamado, 5 mensagens, 64 procedimentos e 27 recibos offline. Dois testes de backup/destino e tres testes simulados de PowerShell passaram, assim como os 15 testes existentes do agente. Sintaxe JS verificada. Correcao anterior do login confirmada no arquivo publico e health HTTP 200.
+
+Pendentes: usuario informar URL Neon no prompt oculto do lancador, execucao e validacao real da transferencia PostgreSQL, login com conta migrada, teste manual Windows/UAC, novo instalador e sincronizacao. Nao foram executados comandos de reparo reais. Alteracoes preexistentes em chat, HTML, app.js e testes frontend foram preservadas. Detalhes em [[Hospedagem-Render]] e [[Agente-Desktop]].
+
+## 2026-09-11 - Botao Sair no Electron
+
+Motivo: usuario confirmou login funcional, mas Sair nao respondia. O bloqueio busy impedia logout durante reparo e a promessa IPC nao tinha tratamento visual. Arquivos: agente/main.js, agente/renderer/index.html, agente/renderer/offline.js e agente/tests/security.test.js; nota [[Agente-Desktop]] atualizada.
+
+Implementado: logout limpa acesso salvo e retorna ao login mesmo com reparo ativo. Resultado segue associado ao registro original; nao cancela comando Windows. Login continua bloqueado enquanto o reparo termina. Saida durante confirmacao cancela a execucao antes da reserva; versao da sessao impede login pendente de restaurar acesso depois de sair. Botao mostra SAINDO e erro visivel se falhar.
+
+Validacao: 20 testes agente passaram, incluindo logout durante reparo e durante confirmacao. Nenhum comando Windows real executado. Alteracao local; exige reiniciar o Electron executado deste projeto depois de concluir reparos ativos. Instalador existente ainda precisa ser reconstruido. Login funcional informado pelo usuario nao equivale a auditoria da migracao do banco.
+
+## 2026-09-13 — Correção de comandos de reparo e chat
+
+Motivo: pedido do usuário para corrigir os problemas encontrados na revisão e analisar reparos que retornam erro.
+
+Arquivos: agente/src/systemActions.js, agente/src/cleanTemporary.ps1, agente/main.js, agente/renderer/app.js, agente/renderer/offline.js; frontend/usuario/app.js, frontend/shared/chat.js; backend/app/chat/socket_events.py; agente/tests/systemActions.test.js, agente/tests/powershell.test.js, agente/tests/helpers/actionsHarness.js, agente/tests/security.test.js; frontend/tests/chat.test.js; backend/tests/test_chat_ack.py; notas [[Agente-Desktop]], [[Reparos-Windows]], [[Chat-Tempo-Real]], [[Testes-e-Validacao]], [[Índice]] e este registro.
+
+Implementado: limites de caminho e remoção sem curingas na limpeza; preservação de arquivos recentes/links e contagem de falhas; comandos administrativos de rede/impressão com UAC; substituição do método CIM incorreto por Remove-PrintJob; impressão na impressora padrão com código de retorno; verificação de cada etapa nativa, códigos DISM/CHKDSK e mensagens reais; TCP com resultado conferido; diagnóstico completo com resultados parciais; nomes e descrições alinhados às funções disponíveis, mantendo IDs antigos. Abertura de tela não é mais anunciada como driver reinstalado ou configuração aplicada. Gravação local e resultado do reparo aparecem separadamente.
+
+Chat: confirmação após persistência, rollback em falha de banco, limite de caracteres e manutenção do texto em rejeição/desconexão/timeout. Sem reenvio automático; o usuário consulta o histórico quando a confirmação é incerta. Eco e callback não duplicam a bolha.
+
+Validação efetivamente executada: 40 backend, 14 frontend, 37 agente (91 casos distintos), incluindo parser PowerShell e limpeza de arquivos fictícios com junction. Houve ajustes no harness de testes para reproduzir a saída real de execFile e evitar o limite de tamanho da linha de comando do Windows. A rodada final pertinente passou. Sintaxe JavaScript e links internos conferidos antes da aplicação. Alterações feitas sobre a cópia do estado local, incluindo modificações preexistentes.
+
+Pendências: ensaio real no equipamento de destino para UAC, SFC/DISM, rede e periféricos; gerar instalador para atualizar instalações distribuídas; publicação conjunta de cliente/backend para habilitar confirmação do chat no site. Ambiente Python original continua apontando para instalação ausente e precisa ser recriado para uso convencional. Nenhum reparo real, migração, instalação de dependências ou deploy executado nesta entrega.
+
+## 2026-09-13 — Correção da espera no login do Electron
+
+Motivo: erro IPC “Aguarde a acao atual” ao entrar. O código permitia reenvios sem indicação de espera; a mensagem também abrangia reparos ativos. Não foi determinada qual operação estava ativa no momento do relato.
+
+Arquivos: agente/main.js, agente/renderer/login.js, agente/renderer/login.html, agente/tests/login.test.js, agente/tests/security.test.js, docs/vault/Agente-Desktop.md e docs/vault/Registro-de-Alteracoes.md.
+
+Implementado: prevenção de envio duplicado, indicação de espera, recuperação após falha, erro IPC legível, tratamento do botão offline ausente e mensagens distintas para login/reparo. Mantida a proteção de troca de conta durante reparos. Guia em [[Agente-Desktop]].
+
+Validação: 38 testes do agente passaram após execução autorizada fora do sandbox (primeira tentativa bloqueada por spawn EPERM). Testes PowerShell usam análise e comandos substitutos, com limpeza restrita a arquivos fictícios. git diff --check passou. Pendências: login real na interface e novo instalador. Nenhum deploy, mudança de banco ou reparo real executado. Gravação inicial destas notas negada pelo Windows; repetida com permissão ampliada.
+
+## 2026-09-14 — Font Awesome no Electron e painel técnico
+
+Motivo: melhorar a integração local de ícones adicionada pelo usuário. Implementado: menus com ícones sólidos, alinhamento uniforme, espaçamento, rótulos preservados e ícones decorativos ocultos de leitores de tela. Electron carrega CSS base e sólido locais. Painel técnico recebe CSS, fonte e licença locais; backend permite apenas os quatro arquivos públicos necessários.
+
+Arquivos afetados: agente/renderer/index.html; frontend/tecnico/index.html; frontend/shared/style.css; frontend/shared/vendor/fontawesome/css/fontawesome.min.css; frontend/shared/vendor/fontawesome/css/solid.min.css; frontend/shared/vendor/fontawesome/webfonts/fa-solid-900.woff2; frontend/shared/vendor/fontawesome/LICENSE.txt; backend/app/__init__.py; backend/tests/test_security.py; docs/vault/Frontend.md; docs/vault/Agente-Desktop.md; docs/vault/Registro-de-Alteracoes.md.
+
+Validação executada: 20 testes de segurança backend passaram (21 avisos preexistentes de datetime.utcnow), incluindo HTTP 200 do CSS/fonte/licença e HTTP 404 de arquivos não permitidos. Verificados os caminhos locais de CSS/fontes e as 11 classes de ícones nos dois menus. A primeira checagem de classes não reconhecia seletores CSS agrupados; ajustada a checagem, passou sem alterar os ícones. git diff --check passou antes desta documentação. Cópia inicial dos arquivos bloqueada pelo Windows e concluída com permissão ampliada.
+
+Pendências: inspeção visual no Electron e navegador, novo instalador e deploy. Nenhuma alteração de banco, reparo ou publicação executada. Detalhes em [[Frontend]] e [[Agente-Desktop]].
+
+## 2026-09-16 — Consolidação das alterações em commit
+
+Motivo: pedido do usuário para commitar as mudanças locais. Escopo: correções do agente (login, saída, reparos e destino da API), confirmação de mensagens no chat, utilitário de migração para Neon, Font Awesome local com licença, testes e documentação temática. Arquivos afetados estão nos registros de 11 a 14 de setembro; esta entrega acrescenta o presente registro e inclui os arquivos vendor do Font Awesome já existentes no projeto.
+
+Validação: revisão anterior desta conversa concluiu 93 testes (41 backend, 38 agente e 14 frontend). Não foram repetidos neste passo, pois o código não foi alterado desde a revisão. Conferidos estado Git, lista de novos arquivos e git diff --check. Busca por padrões de credenciais no diff de código encontrou apenas URL fictícia de localhost no teste de migração; não é uma auditoria exaustiva. Arquivos .env, bancos e dependências locais permanecem ignorados.
+
+Ação desta entrega: preparar e criar commit local das alterações solicitadas. Push, deploy no Render, novo instalador e validação autenticada em produção continuam pendentes. Guias: [[Agente-Desktop]], [[Frontend]], [[Chat-Tempo-Real]], [[Hospedagem-Render]] e [[Testes-e-Validacao]].

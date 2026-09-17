@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <title>SmartDesk — Agente</title>
+<link rel="stylesheet" href="./vendor/fontawesome/css/fontawesome.min.css">
+<link rel="stylesheet" href="./vendor/fontawesome/css/solid.min.css">
 <style>
 .hidden { display: none; }
 #chamado-offline input, #chamado-offline select, #chamado-offline textarea { display: block; width: 100%; margin: 12px 0; padding: 10px; }
@@ -18,6 +20,9 @@ body { background: #d9d9d9; }
 .sidebar .menu a.active { background-color: #0c3d85; border-left: 4px solid white; font-weight: bold; }
 .sidebar .rodape { padding: 20px; font-size: 13px; cursor: pointer; border-top: 1px solid rgba(255,255,255,0.2); }
 .sidebar .rodape:hover { background: #0c3d85; }
+.sidebar .menu a, .sidebar .rodape { display: flex; align-items: center; gap: 12px; }
+.sidebar .fa-solid { width: 1.25em; flex-shrink: 0; text-align: center; }
+.sidebar .menu a:focus-visible, .sidebar .rodape:focus-visible { outline: 2px solid white; outline-offset: -4px; }
 .content { flex: 1; padding: 30px; overflow-y: auto; }
 .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
 .tabs button { padding: 10px 20px; border: none; background-color: #cfcfcf; cursor: pointer; }
@@ -62,15 +67,15 @@ body { background: #d9d9d9; }
             <h2>SmartDesk</h2>
             <div class="usuario-logado" id="nome-usuario"></div>
             <div class="menu">
-                <a id="nav-inicio" class="active" onclick="mostrarPagina('inicio', this)">INÍCIO</a>
-                <a id="nav-chamados" onclick="mostrarPagina('chamados', this)">CHAMADOS</a>
-                <a id="nav-historico" onclick="mostrarPagina('historico', this)">HISTÓRICO</a>
-                <a id="nav-sair" onclick="window.agente.sair()">SAIR</a>
+                <a id="nav-inicio" class="active" onclick="mostrarPagina('inicio', this)"><i class="fa-solid fa-house" aria-hidden="true"></i>INÍCIO</a>
+                <a id="nav-chamados" onclick="mostrarPagina('chamados', this)"><i class="fa-solid fa-ticket" aria-hidden="true"></i>CHAMADOS</a>
+                <a id="nav-historico" onclick="mostrarPagina('historico', this)"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>HISTÓRICO</a>
+                <a id="nav-sair" onclick="sairDoAgente()"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>SAIR</a>
             </div>
         </div>
-        <div class="rodape" id="btn-suporte-online">SUPORTE ONLINE</div>
+        <div class="rodape" id="btn-suporte-online"><i class="fa-solid fa-headset" aria-hidden="true"></i>SUPORTE ONLINE</div>
     </div>
-    <div class="content"><p id="offline-status" role="status" aria-live="polite"></p><button id="sincronizar">Sincronizar agora</button> <button id="portal-online">Painel e chat online</button><p>O modo offline usa a conta salva neste usuario do Windows. Sair remove o acesso offline; os registros pendentes ficam preservados.</p>
+    <div class="content">
         <div class="tabs" id="tabs-reparo"></div>
         <div id="cards-reparo"></div>
         <div id="chamados-area" class="hidden"></div>

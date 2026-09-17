@@ -1,0 +1,83 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const { load } = require('./helpers/actionsHarness')
+
+test('consulta de disco preserva os campos e executa sem shell', async () => {
+  const a = load()
+  assert.equal((await a.run('verificar-espaco-disco')).resultado, 'sucesso')
+  assert.equal(a.calls[0].file, 'powershell.exe')
+  assert.ok(a.calls[0].script.includes('$_.FreeSpace'))
+  assert.ok(a.calls[0].script.includes('$_.Size'))
+})
+test('erro e timeout nunca viram sucesso ou exibem comando codificado', async () => {
+  const error = Object.assign(new Error('EncodedCommand enormous'), { stderr: 'Acesso negado' })
+  assert.equal((await load({ fail: error }).run('verificar-espaco-disco')).detalhes, 'Acesso negado')
+  const timeout = Object.assign(new Error('timeout'), { killed: true })
+  const result = await load({ fail: timeout }).run('listar-maiores-arquivos')
+  assert.equal(result.resultado, 'falha')
+  assert.match(result.detalhes, /pode continuar/)
+})
+test('filtro com aspas de unidades removiveis preservado', async () => {
+  const a = load(); await a.run('detectar-unidades-externas')
+  assert.ok(a.calls[0].script.includes('"DriveType = 2"'))
+})
+test('reparos de rede, impressao e sistema exigem elevacao', async () => {
+  for (const tipo of ['limpar-fila-impressao', 'reiniciar-adaptador-rede', 'renovar-ip', 'limpar-dns', 'redefinir-rede', 'reparo-sistema', 'correcao-imagem', 'verificar-erros-disco', 'sincronizar-data-hora']) {
+    const a = load(); assert.equal((await a.run(tipo)).resultado, 'sucesso', tipo)
+    assert.ok(a.calls[0].elevated, tipo)
+    assert.match(a.calls[0].script, /-Verb RunAs -WindowStyle Hidden -Wait/)
+  }
+})
+test('erro elevado conserva diagnostico e timeout preserva log', async () => {
+  const a = load({ fail: new Error('UAC negado'), log: 'Falha SFC: arquivo corrompido' })
+  const result = await a.run('reparo-sistema')
+  assert.equal(result.resultado, 'falha')
+  assert.match(result.detalhes, /Falha SFC/)
+  const b = load({ fail: Object.assign(new Error('tempo'), { killed: true }) })
+  assert.equal((await b.run('reparo-sistema')).resultado, 'falha')
+  assert.equal(b.removed.length, 0)
+  assert.equal((await load({ missingLog: true }).run('reparo-sistema')).resultado, 'falha')
+})
+test('fila cancela trabalhos com Remove-PrintJob', async () => {
+  const a = load(); await a.run('limpar-fila-impressao')
+  assert.match(a.calls[0].elevated, /Remove-PrintJob -PrinterName \$printer.Name -ID \$job.ID/)
+  assert.doesNotMatch(a.calls[0].elevated, /\.Delete\(/)
+})
+test('impressao usa padrao do usuario e confere codigo CIM', async () => {
+  const a = load(); await a.run('testar-impressao')
+  assert.match(a.calls[0].script, /Default = TRUE/)
+  assert.match(a.calls[0].script, /ReturnValue -ne 0/)
+  assert.doesNotMatch(a.calls[0].script, /Microsoft XPS/)
+})
+test('driver e impressora padrao abrem configuracao sem alegar reparo automatico', async () => {
+  const a = load(); const result = await a.run('reinstalar-driver-impressora')
+  assert.match(result.detalhes, /nenhum driver foi reinstalado/)
+  assert.match(a.calls[0].script, /ms-settings:printers/)
+})
+test('rede desconectada produz falha mesmo se o processo terminar com zero', async () => {
+  const a = load({ stdout: JSON.stringify({ conectado: false, destino: 'teste:443', interface: '' }) })
+  assert.equal((await a.run('testar-conexao')).resultado, 'falha')
+  assert.equal((await a.run('auto-test-rapido')).resultado, 'falha')
+  const b = load({ stdout: JSON.stringify({ conectado: true, destino: 'teste:443', interface: 'Ethernet' }) })
+  assert.equal((await b.run('auto-test-rapido')).resultado, 'sucesso')
+  assert.equal((await load({ stdout: '{}' }).run('auto-test-rapido')).resultado, 'falha')
+})
+test('diagnostico completo conserva informacoes mesmo quando rede falha', async () => {
+  const a = load({ stdout: JSON.stringify({ conectado: false, destino: 'teste:443' }) })
+  const result = await a.run('auto-test-completo')
+  assert.equal(result.resultado, 'falha')
+  assert.match(result.detalhes, /info-sistema \[sucesso\]/)
+  assert.match(result.detalhes, /testar-conexao \[falha\]/)
+})
+test('limpeza parcial registra falha e informa preservados', async () => {
+  const a = load({ stdout: '{"removed":2,"skipped":3,"errors":1}' })
+  const result = await a.run('remover-temporarios')
+  assert.equal(result.resultado, 'falha')
+  assert.match(result.detalhes, /arquivos em uso: 1/)
+  assert.doesNotMatch(a.calls[0].script, /Remove-Item -Path|Remove-Item[^\n]*-Recurse/)
+})
+test('identificadores desconhecidos nao executam comandos', async () => {
+  const a = load()
+  for (const name of ['constructor', '__proto__', null]) assert.equal((await a.run(name)).resultado, 'falha')
+  assert.equal(a.calls.length, 0)
+})

@@ -16,16 +16,14 @@ const REPARO_CATEGORIAS = {
     acoes: [
       { tipo: 'reiniciar', titulo: '1 - Reiniciar CPU',
         desc: 'Reinicia o sistema para correção de problemas na inicialização.' },
-      { tipo: 'atualizacao', titulo: '2 - Atualização de Sistema',
-        desc: 'Verifica se o Windows está desatualizado e instala correções (corrigir erros, atualizar drivers, melhorar desempenho e segurança).' },
+      { tipo: 'atualizacao', titulo: '2 - Abrir Windows Update', desc: 'Abre as configurações para você verificar e aplicar atualizações.' },
       { tipo: 'reparo-sistema', titulo: '3 - Reparo do Sistema',
         desc: 'Verifica se algum arquivo importante do sistema foi danificado ou apagado e tenta consertar automaticamente.' },
       { tipo: 'correcao-imagem', titulo: '4 - Correção de Imagem',
         desc: 'Se o reparo normal não resolveu, verifica a "base" do Windows e corrige problemas mais graves.' },
       { tipo: 'info-sistema', titulo: '5 - Informações do Sistema',
         desc: 'Mostra versão do Windows, memória RAM, processador e tipo de sistema.' },
-      { tipo: 'reiniciar-windows-update', titulo: '6 - Reiniciar Serviços do Windows Update',
-        desc: 'Reinicia os serviços responsáveis pela atualização, útil quando ela trava ou fica "baixando" para sempre.' },
+      { tipo: 'reiniciar-windows-update', titulo: '6 - Reiniciar Serviço Windows Update', desc: 'Reinicia o serviço principal de atualização do Windows.' },
       { tipo: 'gerenciar-inicializacao', titulo: '7 - Gerenciar Programas de Inicialização',
         desc: 'Lista os programas que abrem junto com o Windows e permite desativar os que deixam o PC lento pra ligar.' },
       { tipo: 'sincronizar-data-hora', titulo: '8 - Sincronizar Data e Hora',
@@ -37,16 +35,13 @@ const REPARO_CATEGORIAS = {
     acoes: [
       { tipo: 'limpar-fila-impressao', titulo: '1 - Limpar Fila de Impressão',
         desc: 'Cancela e limpa trabalhos travados na fila de impressão.' },
-      { tipo: 'reinstalar-driver-impressora', titulo: '2 - Reinstalar Driver da Impressora',
-        desc: 'Remove e reinstala o driver da impressora padrão.' },
+      { tipo: 'reinstalar-driver-impressora', titulo: '2 - Gerenciar Driver da Impressora', desc: 'Abre as configurações para você escolher a impressora e instalar o driver do fabricante.' },
       { tipo: 'testar-impressao', titulo: '3 - Testar Impressão',
         desc: 'Envia uma página de teste pra verificar se a impressora está respondendo.' },
       { tipo: 'reiniciar-spooler', titulo: '4 - Reiniciar Spooler de Impressão',
         desc: 'Reinicia o serviço do Windows responsável por gerenciar impressões (resolve a maioria dos travamentos).' },
-      { tipo: 'definir-impressora-padrao', titulo: '5 - Definir Impressora Padrão',
-        desc: 'Escolhe qual impressora deve ser usada automaticamente.' },
-      { tipo: 'verificar-tinta-toner', titulo: '6 - Verificar Nível de Tinta/Toner',
-        desc: 'Mostra o nível estimado de tinta ou toner restante na impressora.' }
+      { tipo: 'definir-impressora-padrao', titulo: '5 - Escolher Impressora Padrão', desc: 'Abre as configurações para você escolher a impressora principal.' },
+      { tipo: 'verificar-tinta-toner', titulo: '6 - Consultar Estado das Impressoras', desc: 'Mostra o estado das impressoras. Consulte tinta e toner no aplicativo do fabricante.' }
     ]
   },
   rede: {
@@ -54,18 +49,14 @@ const REPARO_CATEGORIAS = {
     acoes: [
       { tipo: 'reiniciar-adaptador-rede', titulo: '1 - Reiniciar Adaptador de Rede',
         desc: 'Desativa e reativa a placa de rede para resolver problemas de conexão.' },
-      { tipo: 'renovar-ip', titulo: '2 - Renovar Endereço IP',
-        desc: 'Libera e renova o IP da máquina (ipconfig /release + /renew).' },
+      { tipo: 'renovar-ip', titulo: '2 - Renovar Endereço IP', desc: 'Solicita renovação DHCP das interfaces que usam endereço automático.' },
       { tipo: 'limpar-dns', titulo: '3 - Limpar Cache DNS',
         desc: 'Limpa o cache de DNS para resolver problemas de acesso a sites.' },
-      { tipo: 'testar-conexao', titulo: '4 - Testar Conexão',
-        desc: 'Verifica se a máquina consegue acessar a internet.' },
-      { tipo: 'testar-velocidade', titulo: '5 - Testar Velocidade da Internet',
-        desc: 'Mede a velocidade de download/upload da conexão atual.' },
+      { tipo: 'testar-conexao', titulo: '4 - Testar Conexão', desc: 'Verifica uma conexão TCP com um destino HTTPS externo.' },
+      { tipo: 'testar-velocidade', titulo: '5 - Testar Latência da Rede', desc: 'Mede o tempo de resposta por ping; não mede velocidade de download ou upload.' },
       { tipo: 'redefinir-rede', titulo: '6 - Redefinir Configurações de Rede',
         desc: 'Reset completo dos adaptadores de rede — última opção quando nada mais resolveu.' },
-      { tipo: 'verificar-firewall', titulo: '7 - Verificar Firewall/Antivírus',
-        desc: 'Checa se o firewall ou antivírus está bloqueando alguma conexão.' }
+      { tipo: 'verificar-firewall', titulo: '7 - Consultar Firewall', desc: 'Mostra quais perfis do firewall do Windows estão habilitados.' }
     ]
   },
   drives: {
@@ -73,44 +64,33 @@ const REPARO_CATEGORIAS = {
     acoes: [
       { tipo: 'verificar-espaco-disco', titulo: '1 - Verificar Espaço em Disco',
         desc: 'Mostra o espaço livre e usado em cada unidade.' },
-      { tipo: 'verificar-erros-disco', titulo: '2 - Verificar Erros do Disco',
-        desc: 'Procura por setores danificados ou erros no sistema de arquivos.' },
+      { tipo: 'verificar-erros-disco', titulo: '2 - Verificar Sistema de Arquivos', desc: 'Executa CHKDSK em modo de verificação online no volume do Windows.' },
       { tipo: 'otimizar-unidade', titulo: '3 - Otimizar Unidade',
         desc: 'Desfragmenta ou otimiza a unidade para melhorar o desempenho.' },
       { tipo: 'verificar-fragmentacao', titulo: '4 - Verificar Fragmentação do Disco',
         desc: 'Mostra o nível de fragmentação antes de decidir se vale a pena otimizar.' },
-      { tipo: 'detectar-unidades-externas', titulo: '5 - Detectar Unidades Externas Conectadas',
-        desc: 'Lista pen drives e HDs externos conectados no momento.' },
-      { tipo: 'compactar-arquivos-antigos', titulo: '6 - Compactar Arquivos Antigos',
-        desc: 'Compacta arquivos pouco usados pra ocupar menos espaço sem apagar nada.' }
+      { tipo: 'detectar-unidades-externas', titulo: '5 - Listar Unidades Removíveis', desc: 'Lista unidades que o Windows identifica como removíveis; alguns discos USB aparecem como discos fixos.' },
+      { tipo: 'compactar-arquivos-antigos', titulo: '6 - Listar Arquivos Antigos', desc: 'Lista até 20 arquivos antigos acessíveis do seu perfil, sem compactá-los.' }
     ]
   },
   armazenamento: {
     label: 'Armazenamento',
     acoes: [
-      { tipo: 'limpeza-disco', titulo: '1 - Limpeza de Disco',
-        desc: 'Remove arquivos temporários, cache de atualização e lixeira pra liberar espaço.' },
+      { tipo: 'limpeza-disco', titulo: '1 - Abrir Limpeza de Disco', desc: 'Abre a ferramenta do Windows para você escolher o que deseja remover.' },
       { tipo: 'esvaziar-lixeira', titulo: '2 - Esvaziar Lixeira',
         desc: 'Apaga definitivamente os arquivos que estão na lixeira.' },
-      { tipo: 'remover-temporarios', titulo: '3 - Remover Arquivos Temporários',
-        desc: 'Limpa a pasta de arquivos temporários do Windows e de programas instalados.' },
-      { tipo: 'storage-sense', titulo: '4 - Ativar Storage Sense',
-        desc: 'Liga a limpeza automática do Windows pra manter o disco livre com o tempo.' },
-      { tipo: 'listar-maiores-arquivos', titulo: '5 - Listar Maiores Arquivos e Programas',
-        desc: 'Mostra o que está ocupando mais espaço, pra decidir o que desinstalar ou apagar.' },
-      { tipo: 'gerenciar-backup-nuvem', titulo: '6 - Gerenciar Backup na Nuvem',
-        desc: 'Move arquivos grandes e pouco usados pra nuvem, liberando espaço local.' },
-      { tipo: 'analisar-uso-por-tipo', titulo: '7 - Analisar Uso por Tipo de Arquivo',
-        desc: 'Mostra quanto espaço fotos, vídeos, documentos e instaladores estão ocupando.' }
+      { tipo: 'remover-temporarios', titulo: '3 - Remover Temporários Antigos', desc: 'Remove arquivos temporários do usuário com mais de 24 horas, preservando a pasta e links.' },
+      { tipo: 'storage-sense', titulo: '4 - Configurar Sensor de Armazenamento', desc: 'Abre as configurações para você ativar e ajustar a limpeza automática do Windows.' },
+      { tipo: 'listar-maiores-arquivos', titulo: '5 - Listar Maiores Arquivos', desc: 'Mostra os 10 maiores arquivos acessíveis do seu perfil.' },
+      { tipo: 'gerenciar-backup-nuvem', titulo: '6 - Conhecer Backup na Nuvem', desc: 'Abre a página do OneDrive; o backup precisa ser configurado por você.' },
+      { tipo: 'analisar-uso-por-tipo', titulo: '7 - Analisar Uso por Tipo de Arquivo', desc: 'Soma o tamanho dos arquivos acessíveis do seu perfil, agrupados por extensão.' }
     ]
   },
   'auto-test': {
     label: 'Auto-test',
     acoes: [
-      { tipo: 'auto-test-rapido', titulo: '1 - Teste Rápido',
-        desc: 'Verifica só o essencial: conexão de rede e espaço em disco.' },
-      { tipo: 'auto-test-completo', titulo: '2 - Teste Completo',
-        desc: 'Roda uma verificação geral: rede, disco, memória e atualizações, tudo de uma vez.' }
+      { tipo: 'auto-test-rapido', titulo: '1 - Teste Rápido de Conexão', desc: 'Verifica conexão TCP com um destino HTTPS, sem medir velocidade.' },
+      { tipo: 'auto-test-completo', titulo: '2 - Diagnóstico de Sistema, Espaço e Rede', desc: 'Consulta informações do sistema, espaço em disco e conexão TCP. Não verifica setores ou integridade de arquivos.' }
     ]
   }
 }

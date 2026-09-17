@@ -1,19 +1,36 @@
-document.getElementById('form-login').addEventListener('submit', async (evento) => {
+const form = document.getElementById('form-login')
+const entrar = form.querySelector('button[type="submit"]')
+const continuarOffline = document.getElementById('continuar-offline')
+let entrando = false
+form.addEventListener('submit', async (evento) => {
   evento.preventDefault()
+  if (entrando) return
   const email = document.getElementById('email').value
   const senha = document.getElementById('senha').value
   const erro = document.getElementById('mensagem-erro')
   erro.textContent = ''
+  entrando = true
+  entrar.disabled = true
+  entrar.textContent = 'Entrando…'
+  if (continuarOffline) continuarOffline.disabled = true
+  document.getElementById('status-login').textContent = 'Aguardando o servidor. A entrada pode levar até 90 segundos.'
 
   try {
     // window.agente é exposto pelo preload.js — chama o main.js por trás
     await window.agente.login(email, senha)
     // o próprio main.js já troca a tela pra index.html depois do login OK
   } catch (e) {
-    erro.textContent = e.message
+    erro.textContent = String(e.message || e).replace(/^Error invoking remote method 'login': (?:Error: )?/, '')
+  } finally {
+    entrando = false
+    entrar.disabled = false
+    entrar.textContent = 'Entrar'
+    if (continuarOffline) continuarOffline.disabled = false
+    document.getElementById('status-login').textContent = ''
   }
 })
 
-document.getElementById('continuar-offline').addEventListener('click', async () => {
+continuarOffline?.addEventListener('click', async () => {
+  if (entrando) return
   try { await window.agente.continuarOffline() } catch (e) { document.getElementById('mensagem-erro').textContent = e.message }
 })

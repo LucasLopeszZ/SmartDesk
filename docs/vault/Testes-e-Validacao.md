@@ -59,3 +59,15 @@ Também foi verificada a sintaxe dos scripts do agente. Os testes de armazenamen
 ## 2026-09-10 ? Primeira publica??o real
 
 55 testes locais passaram (35 backend, 5 frontend, 15 agente). Render confirmou deploy Live do commit c07fd69. Verifica??es HTTP externas: health/p?gina inicial/api.js 200; usu?rios sem token e login fict?cio inexistente 401. A consulta de usu?rio no PostgreSQL ocorreu sem erro. Sem cria??o de dados de teste. Login v?lido, chamados, chat e Electron em produ??o continuam pendentes. Detalhes em [[Hospedagem-Render]].
+
+## 2026-09-13 — Reparos Windows e confirmação do chat
+
+Validação da cópia de trabalho: 40 testes backend, 14 frontend e 37 agente passaram (91 casos distintos). Os dois casos adicionais de resultado/gravação do agente foram executados em uma rodada direcionada após os 35 primeiros passarem. Testes de backend usam SQLite em memória. Avisos preexistentes de datetime.utcnow e Query.get permanecem.
+
+O executável do ambiente `.venv` original não funciona nesta máquina, pois aponta para uma instalação Python ausente. Para esta validação foi usado o Python disponível com os pacotes já instalados no ambiente original. Não foi recriado o ambiente virtual nem alterado o banco real.
+
+Cobertura nova: confirmação de persistência/rejeição/falha de banco no chat, texto preservado em erro/timeout/desconexão, bloqueio de envio antes de autenticar, deduplicação visual; elevação dos reparos, saída nativa intermediária, DISM 3010, erro CIM, conexão TCP negativa, resultado parcial e distinção entre reparo e gravação local.
+
+Os scripts de todas as ações foram analisados pelo parser do Windows PowerShell. Testes nativos usam funções substitutas; a limpeza foi executada apenas contra arquivos fictícios em pasta temporária isolada, conferindo raiz, arquivo antigo com colchetes, arquivo recente, pasta vizinha e junction. Não foram executados reparos reais, UAC, impressão física, instalador ou deploy. Consulte [[Reparos-Windows]] e [[Chat-Tempo-Real]].
+
+O conjunto completo do agente pode ser executado com `node --test agente/tests/*.test.js`. Os testes específicos de PowerShell são ignorados em sistemas que não sejam Windows.

@@ -14,6 +14,7 @@ Cofre de documentação do projeto SmartDesk. Abra a pasta `docs/vault` como cof
 - [[Perfis-de-Acesso]] — regras de usuário e técnico
 - [[Chat-Tempo-Real]] — autenticação e entrega de mensagens
 - [[Agente-Desktop]] — execução local e proteções
+- [[Reparos-Windows]] — catálogo revisado, comandos, diagnóstico e limites dos reparos
 
 ## Alterações, segurança e operação
 

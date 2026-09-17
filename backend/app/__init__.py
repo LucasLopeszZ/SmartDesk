@@ -84,7 +84,11 @@ def create_app():
     def arquivos_frontend(caminho):
         allowed = {'login.html', 'login.js', 'usuario/index.html', 'usuario/app.js',
                    'tecnico/index.html', 'tecnico/app.js', 'shared/api.js',
-                   'shared/chat.js', 'shared/toast.js', 'shared/style.css'}
+                   'shared/chat.js', 'shared/toast.js', 'shared/style.css',
+                   'shared/vendor/fontawesome/css/fontawesome.min.css',
+                   'shared/vendor/fontawesome/css/solid.min.css',
+                   'shared/vendor/fontawesome/webfonts/fa-solid-900.woff2',
+                   'shared/vendor/fontawesome/LICENSE.txt'}
         if caminho not in allowed:
             abort(404)
         return send_from_directory(FRONTEND_DIR, caminho)

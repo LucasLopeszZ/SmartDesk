@@ -17,6 +17,12 @@ Socket.IO mantém comunicação bidirecional; o histórico anterior é obtido po
 5. O servidor grava a mensagem e valida as conexões antes de entregar a remetente e destinatário. Conexões expiradas são desconectadas, inclusive as ociosas.
 6. A desconexão remove o registro da conexão. Não há broker externo; a implantação preparada usa um worker.
 
+## Confirmação de envio — 2026-09-13
+
+O servidor responde ao callback do evento `mensagem` com `ok` e a mensagem persistida, ou um erro. Falha de banco desfaz a transação. O frontend só limpa o campo após confirmação positiva e conserva o texto em rejeição, desconexão ou espera superior a 15 segundos. Não há reenvio automático: em confirmação incerta, a interface orienta consultar o histórico antes de reenviar.
+
+O envio exige conexão autenticada pelo evento `entrou`, limita o texto a 4.000 caracteres e bloqueia duplo envio/troca de conversa enquanto aguarda resposta. Erros aparecem em área acessível do chat. IDs evitam duplicação visual entre eco, callback e histórico. Cliente e servidor devem ser atualizados juntos; servidor antigo sem callback deixa o envio como não confirmado. A confirmação indica persistência, não leitura pelo destinatário.
+
 A entrada ainda associa uma sala ao usuário, mas a entrega protegida ocorre por conexão validada, não por envio indiscriminado à sala.
 
 ## Limitações

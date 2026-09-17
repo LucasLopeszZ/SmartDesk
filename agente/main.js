@@ -8,7 +8,7 @@ const { createStore } = require('./src/offlineStore')
 const { createOfflineManager } = require('./src/offlineManager')
 const pages = ['login.html', 'index.html'].map(name => path.join(__dirname, 'renderer', name))
 const allowed = new Set(pages.map(file => pathToFileURL(file).href))
-let janela, offline, busy = false
+let janela, offline, busy = false, sessionVersion = 0
 function validarRemetente(event) {
   if (!janela || event.sender !== janela.webContents || event.senderFrame !== janela.webContents.mainFrame || !allowed.has(event.senderFrame.url)) throw new Error('Origem nao autorizada')
 }
@@ -35,10 +35,12 @@ else app.whenReady().then(() => {
 })
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit() })
 handle('login', async (email, senha) => {
-  if (busy) throw new Error('Aguarde a acao atual.')
-  busy = true
+  const version = sessionVersion
+  if (busy) throw new Error(busy === 'login' ? 'Entrada em andamento. Aguarde a resposta do servidor.' : 'Um reparo ainda esta em andamento. Aguarde sua conclusao para entrar.')
+  busy = 'login'
   try {
     const result = await login(email, senha)
+    if (version !== sessionVersion) throw new Error('Entrada cancelada ao sair.')
     offline.saveLogin(result.access_token, result.usuario)
     janela.loadFile(pages[1])
     offline.sync().catch(() => {})
@@ -46,16 +48,16 @@ handle('login', async (email, senha) => {
   } finally { busy = false }
 })
 handle('continuar-offline', () => {
-  if (busy) throw new Error('Aguarde a acao atual.')
+  if (busy) throw new Error(busy === 'login' ? 'Entrada em andamento. Aguarde a resposta do servidor.' : 'Um reparo ainda esta em andamento. Aguarde sua conclusao para entrar.')
   const user = offline.resume()
   janela.loadFile(pages[1])
   return user
 })
 handle('usuario-logado', () => sessao.usuario)
-handle('sair', () => {
-  if (busy) throw new Error('Aguarde a acao atual.')
+handle('sair', async () => {
   offline.logout()
-  janela.loadFile(pages[0])
+  sessionVersion++
+  await janela.loadFile(pages[0])
 })
 handle('status-offline', () => offline.status())
 handle('sincronizar', () => offline.sync())
@@ -73,7 +75,7 @@ handle('executar-acao', async tipo => {
   if (!sessao.usuario) throw new Error('Entre na sua conta.')
   if (!ACOES_IMPLEMENTADAS.includes(tipo)) throw new Error('Acao invalida')
   if (busy) throw new Error('Ja existe uma acao em andamento.')
-  busy = true
+  busy = 'reparo'
   try {
     const { response } = await dialog.showMessageBox(janela, {
       type: 'question', buttons: ['Cancelar', 'Executar'], defaultId: 0, cancelId: 0,
@@ -81,14 +83,15 @@ handle('executar-acao', async tipo => {
       detail: 'A acao altera ou consulta este computador. O resultado sera salvo localmente e enviado a sua conta quando houver conexao.'
     })
     if (response !== 1) return { resultado: 'falha', detalhes: 'Cancelado pelo usuario.', cancelado: true }
+    if (!sessao.usuario) return { resultado: 'falha', detalhes: 'Acao cancelada ao sair.', cancelado: true }
     // Reserve durable storage BEFORE running a command. Disk failure must stop execution.
     const id = offline.enqueue('/procedimentos', { tipo }, 'running')
     let result
     try { result = await executarAcao(tipo) } catch (e) { result = { resultado: 'falha', detalhes: String(e.message || e) } }
     try { offline.finish(id, result) }
-    catch { return { ...result, avisoSincronizacao: true, detalhes: String(result.detalhes || '') + ' O resultado nao pode ser salvo; registro marcado como interrompido. Nao repita automaticamente.' } }
+    catch { return { ...result, salvoLocalmente: false, avisoSincronizacao: true, detalhes: String(result.detalhes || '') + ' O resultado nao pode ser salvo; registro marcado como interrompido apos reiniciar o agente. Nao repita automaticamente.' } }
     offline.sync().catch(() => {})
-    return { ...result, avisoSincronizacao: true }
+    return { ...result, salvoLocalmente: true, avisoSincronizacao: true }
   } finally { busy = false }
 })
 handle('acoes-implementadas', () => ACOES_IMPLEMENTADAS)

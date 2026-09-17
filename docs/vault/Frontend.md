@@ -32,3 +32,9 @@ A versão desktop utiliza `agente/renderer` para oferecer inicialização offlin
 ## 2026-09-10 ? Falha de autentica??o na tela de entrada
 
 A resposta 401 de /auth/login agora exibe o erro da API sem recarregar a p?gina ou informar sess?o expirada. Respostas 401 das rotas protegidas preservam a limpeza da sess?o e redirecionamento. Seis testes frontend passaram, incluindo regress?o para ambos os fluxos.
+
+## 2026-09-14 — Font Awesome local no painel técnico
+
+O menu técnico usa Font Awesome Free 7.3.1: máquinas, chamados, relatório, cadastro, saída e suporte. Ícones sólidos decorativos têm aria-hidden e acompanham rótulos visíveis; alinhamento fixo e espaçamento de 12 px mantêm os textos consistentes. Os arquivos fontawesome.min.css, solid.min.css e fa-solid-900.woff2 ficam em frontend/shared/vendor/fontawesome, com LICENSE.txt. O backend libera somente esses quatro caminhos explicitamente. Não há dependência de CDN para os ícones; isso não torna a API ou o painel disponíveis sem conexão ao servidor.
+
+Para atualizar a biblioteca, mantenha CSS e fonte da mesma versão e a licença, atualizando também a cópia empacotada no Electron. Ver [[Agente-Desktop]]. Validação: 20 testes de segurança passaram, incluindo entrega dos arquivos e rejeição de caminhos não permitidos. Referências locais e 11 classes de ícones das duas telas verificadas. Inspeção visual no aplicativo, novo instalador e publicação no Render permanecem pendentes.

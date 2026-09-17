@@ -66,6 +66,11 @@ test('escapeHtml neutraliza tags, atributos e aspas', () => {
   assert.equal(context.escapeHtml(`<img src=x onerror="alert('x')">&`), '&lt;img src=x onerror=&quot;alert(&#39;x&#39;)&quot;&gt;&amp;')
 })
 
+test('chat usa fallback de polling no socket.io do cliente', () => {
+  const codigo = fs.readFileSync('shared/chat.js', 'utf8')
+  assert.match(codigo, /transports:\s*\[\s*'websocket'\s*,\s*'polling'\s*\]/)
+})
+
 test('painel tecnico escapa dados e conecta conversa sem codigo no atributo', async () => {
   const attack = `<img src=x onerror="alert('x')">`
   const tbody = { innerHTML: '', querySelectorAll: () => [] }
