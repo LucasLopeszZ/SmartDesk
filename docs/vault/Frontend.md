@@ -38,3 +38,15 @@ A resposta 401 de /auth/login agora exibe o erro da API sem recarregar a p?gina 
 O menu técnico usa Font Awesome Free 7.3.1: máquinas, chamados, relatório, cadastro, saída e suporte. Ícones sólidos decorativos têm aria-hidden e acompanham rótulos visíveis; alinhamento fixo e espaçamento de 12 px mantêm os textos consistentes. Os arquivos fontawesome.min.css, solid.min.css e fa-solid-900.woff2 ficam em frontend/shared/vendor/fontawesome, com LICENSE.txt. O backend libera somente esses quatro caminhos explicitamente. Não há dependência de CDN para os ícones; isso não torna a API ou o painel disponíveis sem conexão ao servidor.
 
 Para atualizar a biblioteca, mantenha CSS e fonte da mesma versão e a licença, atualizando também a cópia empacotada no Electron. Ver [[Agente-Desktop]]. Validação: 20 testes de segurança passaram, incluindo entrega dos arquivos e rejeição de caminhos não permitidos. Referências locais e 11 classes de ícones das duas telas verificadas. Inspeção visual no aplicativo, novo instalador e publicação no Render permanecem pendentes.
+
+## 2026-09-17 — Identidade visual baseada na referência
+
+Tema em shared/visual.css, carregado após o estilo base: barra lateral azul, logo fornecida, cartões claros, abas com destaque azul, cabeçalho e data local. Aplicado ao login e aos painéis web; os menus e formulários existentes permanecem. shared/visual.js cuida da data, títulos de navegação e acesso por teclado. O backend libera explicitamente esses dois arquivos e shared/img/logo.png.
+
+A logo recebida tem fundo branco e traços quase brancos, em uma imagem 960x540. O arquivo original foi copiado sem edição raster; o CSS recorta a área visual, inverte e amplia o contraste sobre o fundo azul. A textura dos traços vem do arquivo recebido; um original transparente de melhor qualidade permitirá melhorar a nitidez sem mudar a marca. Não foram incluídas métricas fictícias de CPU, memória ou estado do computador.
+
+Electron tem cópias locais de visual.css, visual.js e img/logo.png para que o pacote funcione sem depender da pasta frontend. Ao atualizar o tema, sincronize as duas cópias. Ver [[Agente-Desktop]]. Prévia visual usa identidade fictícia e respostas vazias; não valida autenticação ou dados de produção.
+
+## 2026-09-18 — Logo transparente
+
+A nova imagem fornecida substitui a logo anterior no frontend e no Electron. Confirmado PNG 960x540 com canal alpha e fundo transparente (alpha zero no canto). Removidos inversão, amplificação de brilho e mistura de cores do tema; a logo branca agora usa as cores originais. Mantido o enquadramento CSS das margens transparentes, sem edição do bitmap. Esta atualização substitui a limitação de contraste descrita em 17 de setembro. Ver [[Agente-Desktop]].

@@ -85,6 +85,7 @@ def create_app():
         allowed = {'login.html', 'login.js', 'usuario/index.html', 'usuario/app.js',
                    'tecnico/index.html', 'tecnico/app.js', 'shared/api.js',
                    'shared/chat.js', 'shared/toast.js', 'shared/style.css',
+                   'shared/visual.css', 'shared/visual.js', 'shared/img/logo.png',
                    'shared/vendor/fontawesome/css/fontawesome.min.css',
                    'shared/vendor/fontawesome/css/solid.min.css',
                    'shared/vendor/fontawesome/webfonts/fa-solid-900.woff2',

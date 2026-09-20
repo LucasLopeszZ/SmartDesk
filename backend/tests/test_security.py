@@ -118,6 +118,8 @@ def test_expired_idle_socket_cannot_receive(app, usuarios, tokens):
 def test_only_public_frontend_assets_are_served(client):
     assert client.get('/login.html').status_code == 200
     assert client.get('/shared/api.js').status_code == 200
+    for asset in ('shared/visual.css', 'shared/visual.js', 'shared/img/logo.png'):
+        assert client.get('/' + asset).status_code == 200
     assert client.get('/tests/api.test.js').status_code == 404
     assert client.get('/package.json').status_code == 404
 

@@ -6,13 +6,15 @@
 <link rel="stylesheet" href="../shared/style.css">
 <link rel="stylesheet" href="../shared/vendor/fontawesome/css/fontawesome.min.css">
 <link rel="stylesheet" href="../shared/vendor/fontawesome/css/solid.min.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../shared/visual.css">
 </head>
 <body>
 
 <div class="app">
     <div class="sidebar">
         <div>
-            <img src="../shared/img/logo.png" onerror="this.style.display='none'">
+            <div class="brand"><div class="brand-mark"><img src="../shared/img/logo.png" alt="SmartDesk"></div></div>
             <div class="usuario-logado" id="nome-usuario"></div>
             <div class="menu">
                 <a id="nav-maquinas" onclick="mostrarPagina('maquinas', this)"><i class="fa-solid fa-computer" aria-hidden="true"></i>MÁQUINAS</a>
@@ -25,7 +27,7 @@
         <div class="rodape" id="btn-suporte-online" onclick="toggleChat()" role="button" tabindex="0"><i class="fa-solid fa-headset" aria-hidden="true"></i>SUPORTE ONLINE</div>
     </div>
 
-    <div class="content" id="main-content"></div>
+    <div class="content"><header class="page-heading"><div class="heading-main"><div class="heading-symbol" aria-hidden="true"><i class="fa-solid fa-table-columns"></i></div><div><h1 id="page-title">Painel técnico</h1><p>Acompanhe os chamados e organize seu atendimento.</p></div></div><time class="page-date" id="page-date"></time></header><div id="main-content"></div></div>
 </div>
 
 <div id="toast"></div>
@@ -85,5 +87,6 @@
 <script src="../shared/toast.js"></script>
 <script src="../shared/chat.js"></script>
 <script src="app.js"></script>
+<script src="../shared/visual.js"></script>
 </body>
 </html>

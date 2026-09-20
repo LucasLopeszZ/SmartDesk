@@ -480,3 +480,37 @@ Motivo: pedido do usuário para commitar as mudanças locais. Escopo: correçõe
 Validação: revisão anterior desta conversa concluiu 93 testes (41 backend, 38 agente e 14 frontend). Não foram repetidos neste passo, pois o código não foi alterado desde a revisão. Conferidos estado Git, lista de novos arquivos e git diff --check. Busca por padrões de credenciais no diff de código encontrou apenas URL fictícia de localhost no teste de migração; não é uma auditoria exaustiva. Arquivos .env, bancos e dependências locais permanecem ignorados.
 
 Ação desta entrega: preparar e criar commit local das alterações solicitadas. Push, deploy no Render, novo instalador e validação autenticada em produção continuam pendentes. Guias: [[Agente-Desktop]], [[Frontend]], [[Chat-Tempo-Real]], [[Hospedagem-Render]] e [[Testes-e-Validacao]].
+
+## 2026-09-17 — Frontend inspirado na referência e logo fornecida
+
+Motivo: pedido para aproximar o frontend da imagem de referência e substituir nome/subtítulo pela logo enviada. Implementado tema azul com barra lateral, cartões, categorias, títulos, foco por teclado, regras responsivas e logo local. Aplicado ao Electron, login e painéis web. Preservados dados e ações existentes. Incluídos os controles de sincronização que offline.js esperava no HTML. Métricas ilustrativas da referência não foram inventadas.
+
+Arquivos afetados: agente/renderer/app.js, index.html, login.html, visual.css, visual.js e img/logo.png; frontend/login.html, tecnico/index.html, usuario/index.html, shared/visual.css, shared/visual.js e shared/img/logo.png; backend/app/__init__.py e backend/tests/test_security.py; docs/vault/Frontend.md, Agente-Desktop.md e Registro-de-Alteracoes.md.
+
+Validação executada: 20 testes de segurança backend, 14 frontend e 12 de login/segurança do agente passaram (46 no total). Sintaxe JavaScript e git diff --check conferidos. Inspeção visual em navegador a 1280 pixels do Electron (Sistema e Auto-test), painel técnico e login; navegação técnica para chamados conferida. Prévia isolada em localhost com dados fictícios e ações desabilitadas, sem banco. Tentativa de reduzir viewport não alterou a largura efetiva do navegador; não considerar mobile visualmente validado. Nenhum reparo real executado.
+
+Pendências: validação visual em dispositivo menor, Electron real, login autenticado, novo instalador, commit/push e deploy. A logo original tem pouco contraste e textura que permanece após tratamento CSS; original transparente de maior qualidade pode melhorar o resultado. Guias em [[Frontend]] e [[Agente-Desktop]].
+
+## 2026-09-18 — Aplicação da logo com transparência real
+
+Motivo: usuário forneceu nova exportação após orientação sobre transparência. Arquivos: frontend/shared/img/logo.png, agente/renderer/img/logo.png, frontend/shared/visual.css, agente/renderer/visual.css, docs/vault/Frontend.md, Agente-Desktop.md e Registro-de-Alteracoes.md.
+
+Implementado: substituição das duas cópias da imagem e remoção dos filtros usados para compensar o fundo branco anterior. PNG original preservado. Validação: canal alpha confirmado e dimensões 960x540 conferidas; sem alteração de lógica, testes da aplicação não repetidos. Pendências: conferir visualmente no aplicativo reiniciado, commit/push, instalador e deploy. Guias: [[Frontend]] e [[Agente-Desktop]].
+
+## 2026-09-18 — Remoção da faixa solicitada no Electron
+
+Motivo: usuário solicitou remover a área de estado do servidor e os dois botões mostrados na captura. Arquivos: agente/renderer/index.html, agente/renderer/offline.js, docs/vault/Agente-Desktop.md e Registro-de-Alteracoes.md. Implementado: remoção da faixa, listeners e atualização periódica exclusivos dela; sincronização automática preservada.
+
+Validação executada: node --check do script passou; git diff --check passou; conferidas chamadas automáticas de sincronização em main.js. Não executados testes da aplicação para esta alteração visual pontual. Pendências: reiniciar o Electron para conferir a tela, commit e atualização do instalador. Guia: [[Agente-Desktop]].
+
+## 2026-09-18 — Correção de Authors is required no Squirrel
+
+Motivo: geração do instalador falhava na criação do nuspec por autor ausente. Alterado apenas author em agente/package.json; preservadas a migração para Forge e as demais alterações locais do usuário. Documentação atualizada em docs/vault/Agente-Desktop.md e docs/vault/Registro-de-Alteracoes.md.
+
+Validação efetivamente executada: npm.cmd run make terminou com código 0, incluindo empacotamento e criação do instalador Squirrel win32/x64; git diff --check passou. Artefatos gerados em agente/out/make, ignorados pelo Git. Nenhum teste da aplicação repetido para a mudança de metadado. Pendências: instalação real e teste do aplicativo distribuído, assinatura, commit/push e deploy. Guia: [[Agente-Desktop]].
+
+## 2026-09-20 — Preparação do novo frontend para publicação
+
+Relato: painel técnico na web ainda exibia o visual antigo. Conferência local confirmou que HEAD fdcd08c não continha visual.css, visual.js nem a marcação do novo tema; alterações continuavam no diretório de trabalho. Preparado commit restrito ao frontend web, rotas públicas necessárias, teste dessas rotas e documentação. Alterações do Electron e do instalador permanecem locais.
+
+Validação: git diff --check passou; reaproveitados os 20 testes de segurança backend e 14 frontend aprovados em 17 de setembro, sem mudanças posteriores na lógica web. A logo transparente foi atualizada em 18 de setembro. Render abriu a tela de login, portanto o deploy depende de autenticação do usuário. Push e deploy serão confirmados separadamente; este registro não declara publicação concluída. Ver [[Frontend]] e [[Hospedagem-Render]].
