@@ -42,3 +42,5 @@ Repositório registrado pelo projeto: https://github.com/LucasLopeszZ/SmartDesk
 Requisitos formais: autenticação JWT, cadastro/login, base de conhecimento, controle de SLA, notificações por e-mail e prazo de 16 semanas. O estado de implementação está em [[Pendencias]].
 
 - [[Modo-Offline]] — sessão local, reparos, chamados e sincronização do agente
+
+- [[Plano-de-Implantacao]] — planejamento de infraestrutura, rollout, migração, capacitação e sustentação.

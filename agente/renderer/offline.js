@@ -1,10 +1,5 @@
 ﻿
 const labels = { running: 'Em execucao', pending: 'Aguardando envio', synced: 'Sincronizado', error: 'Requer atencao', interrupted: 'Execucao interrompida' }
-async function atualizarStatus() {
-  const s = await window.agente.statusOffline()
-  const modes = { online: 'Servidor conectado', offline: 'Offline: dados salvos neste computador', 'login-required': 'Sessao expirada: saia e entre novamente com internet para sincronizar' }
-  document.getElementById('offline-status').textContent = modes[s.connection] + ' | Pendentes: ' + s.pending + ' | Alertas: ' + s.errors
-}
 async function carregarHistoricoAgente() {
   const area = document.getElementById('historico-area')
   area.replaceChildren()
@@ -33,17 +28,10 @@ async function carregarChamadosAgente() {
       await window.agente.criarChamado({ titulo: form.elements.titulo.value, categoria: form.elements.categoria.value, descricao: form.elements.descricao.value })
       form.reset()
       toast('Chamado salvo. Consulte o envio no historico local.')
-      await atualizarStatus()
     } catch (e) { toast(e.message) } finally { button.disabled = false }
   })
 }
-document.getElementById('sincronizar').addEventListener('click', async () => {
-  try { await window.agente.sincronizar(); await atualizarStatus() } catch (e) { toast(e.message) }
-})
-document.getElementById('portal-online').addEventListener('click', () => window.agente.abrirPainel())
-window.addEventListener('online', () => window.agente.sincronizar().then(atualizarStatus).catch(() => {}))
-setInterval(() => atualizarStatus().catch(() => {}), 5000)
-atualizarStatus().catch(() => {})
+window.addEventListener('online', () => window.agente.sincronizar().catch(() => {}))
 
 
 let saindo = false

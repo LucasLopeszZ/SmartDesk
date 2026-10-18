@@ -147,3 +147,7 @@ A decisao atual substitui a escolha de banco vazio: transferir os dados locais p
 Na raiz do projeto, abrir Migrar-para-Neon.cmd. Colar somente a URL PostgreSQL do Neon no prompt oculto (sem prefixo psql e sem aspas). O lancador nao grava a URL. O script usa uma transacao para inserir e conferir o conteudo e cancela se houver divergencia. A simulacao ja passou e o backup local foi criado, mas a transferencia real ainda NAO ocorreu por faltar a conexao no prompt. A recusa de destino ocupado exige avaliar os dados existentes antes de tentar novamente.
 
 O Electron passa a usar https://smartdesk-071s.onrender.com por padrao. Variaveis SMARTDESK_APP_URL/SMARTDESK_API_URL existentes prevalecem e devem ser removidas ou ajustadas se apontarem ao localhost. Instala??es antigas precisam ser atualizadas. Sessoes offline antigas ficam isoladas pelo servidor e nao sao automaticamente migradas; entrar novamente na conta da nuvem. Publicacao anterior da correcao de login confirmada por HTTP nesta data.
+
+## 2026-09-20 — Publicação do frontend atualizado
+
+Versão ativa: a286615, deploy dep-danvokn40ujc73dcecdg, estado Deploy succeeded | Live. Publicação manual concluída após envio do novo tema web para main. /health e arquivos públicos do tema responderam HTTP 200; HTML técnico referencia visual.css; login conferido visualmente com a nova logo. Não foram testados fluxos autenticados. Atualizar abas antigas com Ctrl+F5 se necessário. Auto-Deploy permanece desligado; próximos envios exigem publicação manual. Detalhes em [[Frontend]] e [[Registro-de-Alteracoes]].

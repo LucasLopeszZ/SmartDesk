@@ -75,3 +75,23 @@ Validação: 38 testes do agente passaram, incluindo login lento, nova tentativa
 ## 2026-09-14 — Ícones locais padronizados
 
 A integração local adicionada pelo usuário foi preservada e ajustada para carregar apenas o CSS base e o estilo sólido do Font Awesome Free 7.3.1. Início, chamados, histórico, saída e suporte usam ícones sólidos com rótulos visíveis, aria-hidden, largura fixa e 12 px de espaçamento. Os arquivos em renderer/vendor/fontawesome acompanham o Electron e dispensam internet para exibir ícones. Arquivos adicionais já copiados pelo usuário não foram removidos. Guia de integração e atualização em [[Frontend]]. Reinicie a execução local para carregar o HTML; uma instalação distribuída exige novo instalador.
+
+## 2026-09-17 — Novo layout do agente
+
+O renderer usa a logo fornecida no lugar do título textual. Menu lateral, cabeçalho, categorias e cartões foram aproximados da referência, preservando o catálogo e a confirmação nativa das ações. Ícones e tema são locais. Incluídos no HTML offline-status, sincronizar e portal-online, já esperados por offline.js, para exibir o estado real da fila e permitir sincronização manual. Não foram adicionados indicadores fictícios ou funcionalidades de configuração sem implementação.
+
+Tema e apresentação da logo têm fonte documental em [[Frontend]]. Conferidos visualmente Sistema, Auto-test e o login web em prévia de navegador com funções IPC substituídas e ações desabilitadas. A execução real do Electron, reparos e autenticação continuam pendentes nesta entrega.
+
+## 2026-09-18 — Substituição da logo
+
+O renderer usa a nova logo transparente fornecida pelo usuário, sem filtros de cor. Enquadramento preservado. A mesma imagem é usada no login e no painel. Detalhes e fonte do guia em [[Frontend]].
+
+## 2026-09-18 — Remoção da faixa de sincronização
+
+Removida, a pedido do usuário, a faixa com estado do servidor, contadores e botões Sincronizar/Abrir painel web. offline.js não consulta mais os elementos removidos nem atualiza a faixa a cada cinco segundos. A sincronização automática do processo principal e ao recuperar conexão continua ativa. Histórico mantém o estado por registro. Esta decisão substitui a inclusão desses controles em 17 de setembro.
+
+## 2026-09-18 — Instalador Electron Forge/Squirrel
+
+A configuração atual adicionada pelo usuário usa Electron Forge e Squirrel por npm run make na pasta agente. O erro Authors is required vinha da ausência de author em package.json. Campo preenchido com o identificador de autoria informado pelo usuário, sem e-mail. O electron-winstaller instalado utiliza esse campo para gerar authors no nuspec.
+
+Validação: npm.cmd run make concluído com sucesso para win32/x64; artefatos em agente/out/make/squirrel.windows/x64. Não foi executado o instalador nem validada a instalação. O script dist ainda referencia electron-builder, ausente das dependências atuais; o fluxo validado é make. Ver [[Registro-de-Alteracoes]].

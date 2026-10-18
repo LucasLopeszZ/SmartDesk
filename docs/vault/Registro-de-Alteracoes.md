@@ -514,3 +514,41 @@ Validação efetivamente executada: npm.cmd run make terminou com código 0, inc
 Relato: painel técnico na web ainda exibia o visual antigo. Conferência local confirmou que HEAD fdcd08c não continha visual.css, visual.js nem a marcação do novo tema; alterações continuavam no diretório de trabalho. Preparado commit restrito ao frontend web, rotas públicas necessárias, teste dessas rotas e documentação. Alterações do Electron e do instalador permanecem locais.
 
 Validação: git diff --check passou; reaproveitados os 20 testes de segurança backend e 14 frontend aprovados em 17 de setembro, sem mudanças posteriores na lógica web. A logo transparente foi atualizada em 18 de setembro. Render abriu a tela de login, portanto o deploy depende de autenticação do usuário. Push e deploy serão confirmados separadamente; este registro não declara publicação concluída. Ver [[Frontend]] e [[Hospedagem-Render]].
+
+## 2026-09-20 — Novo frontend publicado
+
+Commit a286615 enviado para main e publicado manualmente no Render, deploy dep-danvokn40ujc73dcecdg confirmado como Deploy succeeded | Live. O servidor ainda utilizava d16d4fb; o novo tema estava somente nos arquivos locais antes desta entrega. A sessão existente permitiu autenticação, resolvendo a pendência registrada na preparação.
+
+Validação executada: /health retornou 200 nos logs do Render; /shared/visual.css, /shared/visual.js, /shared/img/logo.png e /tecnico/index.html responderam HTTP 200. HTML técnico referencia o novo CSS. Login público conferido visualmente com tema azul e logo transparente. Fluxos autenticados não foram testados nesta publicação. Se uma aba antiga mantiver o visual anterior, atualizar com Ctrl+F5. Alterações do Electron continuam locais. Ver [[Frontend]] e [[Hospedagem-Render]].
+
+## 2026-09-21 — Plano de implantação para o TCC
+
+Motivo: elaborar planejamento técnico, logístico e humano de implantação no cliente. Arquivos: Plano-de-Implantacao.md, Índice.md e Registro-de-Alteracoes.md. Criado plano com seis eixos da avaliação, cronograma de 48 horas, proposta de SLA e estimativa de 55 horas-pessoa. Sem alteração do comportamento da aplicação.
+
+Validação: leitura de configurações, modelos e migrador; Node local conferido; documentação oficial Render consultada; coerência e links internos revisados. Sem repetição de testes da aplicação por ser entrega documental. Pendências: confirmar porte do cliente, homologar dimensionamento, contratar recursos, ensaiar recuperação, produzir manuais finais e executar o plano. Ver [[Plano-de-Implantacao]].
+
+## 2026-09-21 — Revisão acadêmica do cronograma de implantação
+
+Motivo: estruturar cronograma com referências acadêmicas relevantes. Arquivos: Plano-de-Implantacao.md (versão 1.1) e Registro-de-Alteracoes.md. Substituída a programação genérica por preparação, janela detalhada de 48 horas e acompanhamento, com dependências, responsáveis, entregas, marcos, critérios de aceite e evidências. Mantidos 44 h planejadas + 11 h de reserva; 14 h-pessoa dentro da janela. Ajustada a duração de calendário na viabilidade para eliminar conflito com a preparação. Nenhuma alteração de código ou produção.
+
+Validação: consultados programa capstone da CMU, estudo de implantação da UFSC e orientação institucional SEI; conferidas somas de esforço e links internos. Os prazos são estimativas SmartDesk, não resultados dos estudos. Testes da aplicação não repetidos por ser alteração documental. Pendências: confirmar calendário e equipe com o cliente, medir produtividade do piloto e executar/homologar etapas. Ver [[Plano-de-Implantacao]].
+
+## 2026-09-22 — PDF do plano de implantação
+
+Motivo: fornecer documento-base para entrega acadêmica. Arquivos: output/pdf/SmartDesk-Plano-de-Implantacao.pdf e notas Plano-de-Implantacao.md e Registro-de-Alteracoes.md. Exportado o plano completo para 21 páginas com capa, sumário paginado e tabelas. Nenhuma alteração na aplicação.
+
+Validação realizada: PDF reaberto com pypdf, presença de texto em todas as páginas, renderização das 21 páginas com Poppler e revisão visual de distribuição, sumário e tabelas. Pendências: preencher curso/integrantes e validar requisitos específicos com o professor. Sem repetição de testes da aplicação. Fonte única: [[Plano-de-Implantacao]].
+
+## 2026-09-22 — Revisão crítica aplicada ao plano e ao PDF
+
+Motivo: corrigir inconsistências e problemas de apresentação apontados na análise da cópia fornecida pelo usuário. Arquivos: docs/vault/Plano-de-Implantacao.md (versão 1.2), output/pdf/SmartDesk-Plano-de-Implantacao-Revisado.pdf e este registro. Equipe padronizada em três papéis sem atribuir disponibilidade individual; contagem D+ e recuperação em horas de cobertura esclarecidas; memória de cálculo e limites do esforço acrescentados; parametrização técnica separada de evoluções de negócio. Recuperado texto de exclusões, referências consolidadas e consulta das notas internas explicada. PDF original preservado; identificação da capa mantida somente no artefato, sem dados pessoais neste cofre.
+
+Validação: arquivo revisado reaberto com pypdf, 20 páginas com texto; todas as páginas renderizadas com Poppler e revisadas visualmente; capa sem número, sumário correspondente à paginação impressa, quadros identificados e cronograma dividido para legibilidade. Esforço mantido em 44 h + 11 h de reserva, janela de 14 h. Não executados novos testes de aplicação. Pendências: confirmar responsáveis nominais, calendário, dimensionamento e aceitação do formato pela unidade. Ver [[Plano-de-Implantacao]].
+
+## 2026-10-18 — Consolidação das alterações pendentes para GitHub
+
+Motivo: solicitação de versionar e enviar todas as atualizações pendentes antes dos exercícios de testes. Escopo: configuração Forge e metadados/lockfile do agente, renderer e logo, notas do cofre, plano de implantação e dois PDFs finais em output/pdf. Acrescentado /tmp/ ao .gitignore para manter imagens de revisão e scripts temporários apenas no computador. Comportamento consolidado: novo visual e fluxo de empacotamento já documentados; esta entrega não modifica a lógica dos reparos.
+
+Validação executada: 32 testes de login, segurança, ações simuladas e persistência passaram; git diff --check sem erros. Busca por padrões comuns de credenciais nos arquivos novos de código/documentação não encontrou correspondências; isso não é auditoria completa de segurança. Não repetidos build do instalador, testes PowerShell, reparos reais ou deploy. O script dist ainda depende de electron-builder ausente; usar make, conforme [[Agente-Desktop]]. PDFs são exportações históricas de [[Plano-de-Implantacao]], cuja nota permanece fonte editável. Commit/push verificados separadamente ao concluir o envio; não equivalem à publicação no Render.
+
+Conferência do índice: .gitattributes acrescentado para tratar PDFs como binários e evitar conversão de finais de linha; removida linha vazia excedente ao final do plano. Nenhum conteúdo dos PDFs alterado.

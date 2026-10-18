@@ -73,6 +73,7 @@ const REPARO_CATEGORIAS = {
 }
 
 let acoesImplementadas = []
+const ICONES_CATEGORIAS = { sistema: 'fa-computer', impressoras: 'fa-print', rede: 'fa-network-wired', drives: 'fa-hard-drive', armazenamento: 'fa-database', autotest: 'fa-circle-check', 'auto-test': 'fa-circle-check' }
 let categoriaAtual = 'sistema'
 
 function toast(msg, duracao = 4500) {
@@ -114,21 +115,25 @@ function mostrarPagina(pagina, el) {
 
 function renderizarAba(categoriaId) {
   categoriaAtual = categoriaId
+  document.getElementById('page-title').textContent = REPARO_CATEGORIAS[categoriaId].label
   const tabsEl = document.getElementById('tabs-reparo')
   const cardsEl = document.getElementById('cards-reparo')
 
   tabsEl.innerHTML = Object.entries(REPARO_CATEGORIAS).map(([id, cat]) => `
-    <button class="${id === categoriaId ? 'active' : ''}" onclick="renderizarAba('${id}')">${cat.label}</button>
+    <button class="${id === categoriaId ? 'active' : ''}" onclick="renderizarAba('${id}')"><i class="fa-solid ${ICONES_CATEGORIAS[id] || "fa-circle-check"}" aria-hidden="true"></i>${cat.label}</button>
   `).join('')
 
   cardsEl.innerHTML = REPARO_CATEGORIAS[categoriaId].acoes.map((acao) => {
     return `
-      <div class="card">
-        <div>
+      <div class="card repair-card">
+        <div class="repair-copy">
+          <div class="repair-symbol" aria-hidden="true"><i class="fa-solid ${ICONES_CATEGORIAS[categoriaId] || 'fa-circle-check'}"></i></div>
+          <div>
           <h3>${acao.titulo}</h3>
           <p>${acao.desc}</p>
-        </div>
-        <button class="btn-entrar" data-tipo="${acao.tipo}" ${acoesImplementadas.includes(acao.tipo) ? '' : 'disabled'}>Executar</button>
+          <div class="repair-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>Você confirma a ação antes de executar.</div>
+        </div></div>
+        <button class="btn-entrar" data-tipo="${acao.tipo}" ${acoesImplementadas.includes(acao.tipo) ? '' : 'disabled'}>Executar ação</button>
       </div>
     `
   }).join('')
