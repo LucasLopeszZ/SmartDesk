@@ -4,6 +4,14 @@ tags: [smartdesk, historico, alteracoes]
 
 # Registro de Alterações
 
+## 2026-10-19 — Integração dos testes no ramo teste
+
+- Motivo: sincronizar e publicar no ramo `teste` os testes e o guia preparados nesta conversa.
+- Integração: referências remotas atualizadas; ramo local criado a partir de `origin/teste` e commits de `main` integrados por merge sem conflitos, preservando os testes de backend já existentes no destino.
+- Arquivos ajustados nesta etapa: `docs/vault/#U00cdndice.md` renomeado para `docs/vault/Índice.md`, restaurando o destino dos links `[[Índice]]`; este registro atualizado.
+- Validação: merge concluído, alterações integradas conferidas e destino do índice verificado. Testes não repetidos, pois não houve nova alteração de lógica ou conteúdo dos testes; resultados da revisão anterior permanecem registrados em [[Testes-e-Validacao]].
+- Publicação: envio ao remoto `origin/teste` preparado nesta entrega; o resultado do envio será confirmado no retorno ao usuário. Sem deploy da aplicação.
+
 ## 2026-10-19 — Redução da apresentação e atualização da base Git
 
 - Motivo: reduzir a quantidade de cenários e facilitar a explicação, mantendo um exemplo de integração local.
