@@ -6,6 +6,12 @@ tags: [smartdesk, testes, validacao]
 
 Ver também: [[Registro-de-Alteracoes]] · [[Seguranca]] · [[Pendencias]]
 
+## 2026-10-19 — Teste de sanitização do painel técnico
+
+O teste de integração `frontend/tests/painel.test.js` reproduz a resposta da API com um nome contendo `<script>` e confirma que o painel escapa esse conteúdo antes da renderização. A falha inicial era no harness: o objeto `Sessao` definido como `const` dentro de `shared/api.js` não é acessível por `contexto.Sessao`, e o módulo carregado também substituía o mock `api` que havia sido definido antes dele. O teste agora prepara a sessão pelo `sessionStorage`, define o mock de API após carregar o módulo e fornece o elemento do nome do usuário requerido pela inicialização do painel.
+
+Validação executada: `npm.cmd --prefix frontend test` — 17 testes passaram e nenhum falhou. O código de produção não foi alterado. As suítes backend e do agente não foram executadas nesta correção. Ver [[Frontend]] e [[Registro-de-Alteracoes]].
+
 ## Resultado da revisão de 2026-09-09
 
 | Grupo | Resultado | Cobertura principal |

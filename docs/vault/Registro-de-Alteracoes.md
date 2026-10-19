@@ -10,6 +10,31 @@ Ver também: [[Índice]] · [[Seguranca]] · [[Hospedagem-Render]] · [[Testes-e
 
 Toda alteração no projeto deve ser documentada neste cofre na mesma entrega. Registrar data, motivo, arquivos afetados, comportamento anterior e atual, validação e pendências. Atualizar também as notas temáticas e o [[Índice]] quando necessário. Não registrar senhas, tokens ou dados pessoais. Resultados de testes devem indicar o que foi realmente executado; preparação não significa publicação.
 
+## 2026-10-19 — Correção do teste de sanitização do painel técnico
+
+Data local de São Paulo. O teste de integração de carregamento de máquinas falhava por configurar incorretamente o contexto `vm`: `Sessao` é um `const` lexical do módulo e não fica exposto como `contexto.Sessao`; além disso, carregar `shared/api.js` substitui o mock inicial de `api`. O harness agora configura a sessão pelo `sessionStorage`, injeta a resposta simulada depois de carregar o módulo e fornece o elemento do nome do usuário usado na inicialização do painel.
+
+### Arquivos afetados
+
+| Arquivos | Alteração e motivo |
+| --- | --- |
+| `frontend/tests/painel.test.js` | Ajusta o contexto DOM, a sessão simulada e o mock de API para testar o fluxo de renderização com `escapeHtml` real. |
+| `docs/vault/Testes-e-Validacao.md` | Registra a causa da falha e o resultado atualizado da suíte frontend. |
+| `docs/vault/Registro-de-Alteracoes.md` | Registra motivo, arquivos afetados, mudança, validação e pendências. |
+
+### Alteração de comportamento
+
+Nenhum comportamento de produção foi alterado. O teste agora alcança a renderização da tabela e verifica que o conteúdo com `<script>` é escapado antes de ser inserido no HTML.
+
+### Validação executada
+
+- `npm.cmd --prefix frontend test`: 17 testes passaram, 0 falharam.
+- Uma execução anterior à correção reproduziu 1 falha em 17 testes, com `TypeError` ao acessar `contexto.Sessao.salvar`.
+
+### Pendências
+
+- Nenhuma pendência relacionada a esta correção. As suítes backend e do agente não foram executadas nesta alteração restrita ao teste frontend.
+
 ## 2026-09-10 — Padronização do suporte online do chat compartilhado
 
 Data local de São Paulo. O ajuste garante que o rodapé de suporte em qualquer painel web do SmartDesk crie e abra o painel de chat compartilhado do módulo `frontend/shared/chat.js`, evitando o comportamento de `toggleChat()` ficar dependente de um `iniciarChat()` anterior e permitindo a abertura do suporte com um único clique na sidebar, sem depender de um HTML inline diferente por perfil.
