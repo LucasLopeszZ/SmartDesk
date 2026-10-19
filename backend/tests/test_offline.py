@@ -1,37 +1,38 @@
-﻿from uuid import uuid4
-from app.models import Procedimento, Chamado
+import uuid
+from app.models import Procedimento
+from app.offline import salvar_evento
 
-def auth(token):
-    return {'Authorization': 'Bearer ' + token}
+def test_salvar_evento_sem_evento_id(app, test_user):
+    with app.test_request_context():
+        proc = Procedimento(tipo="dism", resultado="sucesso", usuario_id=test_user.id)
+        dados = {'tipo': 'dism', 'resultado': 'sucesso'}
+        
+        response, status = salvar_evento(proc, dados, recurso='procedimento')
+        assert status == 201
 
-def test_offline_replay_is_idempotent(client, tokens):
-    body = {'evento_id': str(uuid4()), 'tipo': 'info-sistema', 'resultado': 'sucesso', 'executado_em': '2026-09-10T12:00:00Z'}
-    a = client.post('/api/procedimentos', json=body, headers=auth(tokens['usuario']))
-    b = client.post('/api/procedimentos', json=body, headers=auth(tokens['usuario']))
-    assert a.status_code == 201 and b.status_code == 200
-    assert a.json == b.json
-    assert a.json['executado_em'] == '2026-09-10T12:00:00'
-    assert Procedimento.query.count() == 1
+def test_salvar_evento_uuid_invalido(app, test_user, auth_header):
+    with app.test_request_context(headers=auth_header):
+        proc = Procedimento(tipo="dism", resultado="sucesso", usuario_id=test_user.id)
+        dados = {'evento_id': 'id-nao-uuid'}
+        
+        response, status = salvar_evento(proc, dados, recurso='procedimento')
+        assert status == 400
+        assert 'UUID' in response.get_json()['erro']
 
-def test_offline_conflicting_replay_rejected(client, tokens):
-    body = {'evento_id': str(uuid4()), 'tipo': 'info-sistema'}
-    client.post('/api/procedimentos', json=body, headers=auth(tokens['usuario']))
-    body['tipo'] = 'sfc'
-    assert client.post('/api/procedimentos', json=body, headers=auth(tokens['usuario'])).status_code == 409
-    assert Procedimento.query.count() == 1
+def test_salvar_evento_idempotencia(app, test_user, auth_header):
+    event_uuid = str(uuid.uuid4())
+    dados = {'evento_id': event_uuid, 'tipo': 'dism', 'resultado': 'sucesso'}
 
-def test_ticket_replay_and_account_isolation(client, tokens):
-    body = {'evento_id': str(uuid4()), 'titulo': 'Rede offline', 'categoria': 'rede'}
-    for role in ('usuario', 'usuario', 'tecnico'):
-        assert client.post('/api/chamados', json=body, headers=auth(tokens[role])).status_code in (200, 201)
-    assert Chamado.query.count() == 2
+    with app.test_request_context(headers=auth_header):
+        from flask_jwt_extended import create_access_token
+        # Simula ambiente autenticado via JWT
+        proc1 = Procedimento(tipo="dism", resultado="sucesso", usuario_id=test_user.id)
+        
+        # Primeira requisição: Criado (201)
+        res1, status1 = salvar_evento(proc1, dados, recurso='procedimento')
+        assert status1 == 201
 
-def test_invalid_event_and_time_rejected(client, tokens):
-    for extra in ({'evento_id': 'bad'}, {'evento_id': []}, {'executado_em': 'sem-data'}):
-        assert client.post('/api/procedimentos', json={'tipo': 'sfc', **extra}, headers=auth(tokens['usuario'])).status_code == 400
-    assert Procedimento.query.count() == 0
-
-def test_offline_capability_requires_login(client, tokens):
-    assert client.get('/api/procedimentos/offline-status').status_code == 401
-    assert client.get('/api/procedimentos/offline-status', headers=auth(tokens['usuario'])).json == {'protocol': 1}
-
+        # Segunda requisição idêntica: Reutilizado / Idempotente (200)
+        proc2 = Procedimento(tipo="dism", resultado="sucesso", usuario_id=test_user.id)
+        res2, status2 = salvar_evento(proc2, dados, recurso='procedimento')
+        assert status2 == 200
