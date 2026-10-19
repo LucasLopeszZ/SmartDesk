@@ -1,14 +1,103 @@
-﻿---
+---
 tags: [smartdesk, historico, alteracoes]
 ---
 
 # Registro de Alterações
+
+## 2026-10-19 — Redução da apresentação e atualização da base Git
+
+- Motivo: reduzir a quantidade de cenários e facilitar a explicação, mantendo um exemplo de integração local.
+- Base: `fetch origin` e atualização fast-forward de `d0c1dc5` para `3892258`, incorporando os dois commits novos antes do commit desta entrega. Alterações locais preservadas temporariamente em stash e reaplicadas; conflito somente neste registro resolvido mantendo os históricos local e remoto.
+- Arquivos: seis arquivos transferidos de `agente/tests/Apresentacao` para `agente/tests/complementares` (API, chamados, resposta incompleta, cancelamento, sessão e sincronização); guia [[Apresentacao-dos-Testes-do-Agente]], [[Testes-e-Validacao]], [[Índice]], este registro e `output/pdf/SmartDesk-Guia-Explicativo-dos-Testes.pdf`. A entrega inclui os testes e auxiliares ainda não commitados das etapas anteriores.
+- Comportamento: apresentação com 6 cenários em 5 arquivos, sendo 5 unitários e 1 de integração local; 8 cenários avançados preservados fora da apresentação. PDF refeito com 5 páginas, termos simples, trechos e localização do código-fonte. Sem mudança no código de produção.
+- Validação: execução conjunta dos 6 cenários de apresentação e 8 complementares, 14 aprovados e 0 falhas. PDF com 5 páginas confirmado por extração e revisão visual de todas as páginas. Links e referências conferidos. Testes técnicos anteriores e suítes frontend/backend não repetidos nesta revisão.
+- Pendências: cobertura didática não integral; criptografia e rede continuam simuladas. Publicação remota e deploy não executados nesta entrega.
+
+## 2026-10-18 — Mapa do código-fonte no PDF dos testes
+
+- Motivo: mostrar no código de produção onde cada teste atua, além de explicar o próprio teste.
+- Arquivos: `output/pdf/SmartDesk-Guia-Explicativo-dos-Testes.pdf`, [[Apresentacao-dos-Testes-do-Agente]] e este registro.
+- Alteração: PDF ampliado de 8 para 13 páginas, preservando as oito anteriores. Cinco páginas novas relacionam os 14 cenários aos módulos, funções, números de linha e trechos reais extraídos dos arquivos consultados; explicam como localizar as linhas no editor.
+- Validação: conferência dos trechos no código-fonte, extração/contagem de 13 páginas, renderização e revisão visual das cinco páginas acrescentadas, sem cortes observados. Sem alterações na aplicação ou testes; testes não repetidos nesta entrega documental.
+- Pendências: linhas devem ser conferidas novamente se o código-fonte mudar. Sem commit, push ou deploy.
+
+## 2026-10-18 — PDF explicativo dos testes para iniciantes
+
+- Motivo: disponibilizar material resumido, com explicações acessíveis das partes do código e dos 14 cenários.
+- Arquivos afetados: `output/pdf/SmartDesk-Guia-Explicativo-dos-Testes.pdf`, [[Apresentacao-dos-Testes-do-Agente]] (link para o PDF) e este registro.
+- Conteúdo: 8 páginas com fundamentos, termos JavaScript, exemplos comentados, localização do código testado, simulações, limites e comandos. Diferencia o limite real de 2 minutos da simulação imediata de encerramento.
+- Validação executada: extração de texto das 8 páginas, renderização com Poppler e inspeção visual de todas as páginas; sem cortes ou sobreposições observados. Link relativo do PDF conferido. Os resultados 14/14 e 32/32 são da revisão anterior; não houve nova execução dos testes para esta entrega documental.
+- Pendências: nenhuma para entrega do PDF. Código da aplicação inalterado; sem commit, push ou deploy.
+
+## 2026-10-18 — Conclusão e revisão dos 14 testes de apresentação
+
+- Motivo: solicitação de finalizar os testes faltantes, revisar os acrescentados e preparar material explicativo.
+- Arquivos afetados: `agente/tests/Apresentacao/conexao/conexao.test.js` (import corrigido), `execucao/cancelamento.test.js` (preenchido), novos arquivos sob `Apresentacao/api`, `chamados`, `sessao`, `armazenamento` e `sincronizacao`; `agente/tests/helpers/agentHarness.js` (declarações e caminhos corrigidos), novos `apiHarness.js` e `offlineHarness.js`; notas [[Testes-e-Validacao]], [[Apresentacao-dos-Testes-do-Agente]], [[Índice]] e este registro.
+- Comportamento: suíte didática concluída com 14 cenários em 11 arquivos. API/Electron/processos simulados; quatro cenários integram módulos locais e arquivos temporários reais com criptografia simulada. Código de produção não alterado.
+- Validação executada: apresentação 14/14; arquivos existentes login/security/systemActions/offline 32/32. Primeira tentativa na restrição do ambiente: 10 aprovados e 4 falhas EPERM ao renomear arquivo; repetição autorizada fora da restrição: todos aprovados. Links locais e internos da documentação conferidos; diff sem erros de whitespace.
+- Pendências: cobertura não é integral; integração real com Windows, Electron, servidor, criptografia DPAPI e banco não realizada. Guia detalha os limites de cada cenário. Sem commit, push ou deploy nesta entrega.
+
+## 2026-10-18 — Pastas para escrita manual dos testes
+
+- Motivo: usuário deseja escrever os testes pessoalmente, com orientação.
+- Alterações: criadas oito subpastas vazias em `agente/tests/Apresentacao`: `acoes`, `conexao`, `execucao`, `chamados`, `api`, `sessao`, `armazenamento`, `sincronizacao`; atualizado o roteiro em [[Testes-e-Validacao]] e este registro.
+- Comportamento: nenhum código de teste ou produção criado ou alterado nesta etapa. Arquivos existentes preservados.
+- Validação: listagem confirmou as oito pastas; instruções e links conferidos. Testes não executados, pois só houve organização e documentação.
+- Pendências: usuário escrever os testes; pastas vazias não entram no Git. Sem commit, push ou deploy.
 
 Ver também: [[Índice]] · [[Seguranca]] · [[Hospedagem-Render]] · [[Testes-e-Validacao]]
 
 ## Política de documentação
 
 Toda alteração no projeto deve ser documentada neste cofre na mesma entrega. Registrar data, motivo, arquivos afetados, comportamento anterior e atual, validação e pendências. Atualizar também as notas temáticas e o [[Índice]] quando necessário. Não registrar senhas, tokens ou dados pessoais. Resultados de testes devem indicar o que foi realmente executado; preparação não significa publicação.
+
+## 2026-10-19 — Correção do teste de sanitização do painel técnico
+
+Data local de São Paulo. O teste de integração de carregamento de máquinas falhava por configurar incorretamente o contexto `vm`: `Sessao` é um `const` lexical do módulo e não fica exposto como `contexto.Sessao`; além disso, carregar `shared/api.js` substitui o mock inicial de `api`. O harness agora configura a sessão pelo `sessionStorage`, injeta a resposta simulada depois de carregar o módulo e fornece o elemento do nome do usuário usado na inicialização do painel.
+
+### Arquivos afetados
+
+| Arquivos | Alteração e motivo |
+| --- | --- |
+| `frontend/tests/painel.test.js` | Ajusta o contexto DOM, a sessão simulada e o mock de API para testar o fluxo de renderização com `escapeHtml` real. |
+| `docs/vault/Testes-e-Validacao.md` | Registra a causa da falha e o resultado atualizado da suíte frontend. |
+| `docs/vault/Registro-de-Alteracoes.md` | Registra motivo, arquivos afetados, mudança, validação e pendências. |
+
+### Alteração de comportamento
+
+Nenhum comportamento de produção foi alterado. O teste agora alcança a renderização da tabela e verifica que o conteúdo com `<script>` é escapado antes de ser inserido no HTML.
+
+### Validação executada
+
+- `npm.cmd --prefix frontend test`: 17 testes passaram, 0 falharam.
+- Uma execução anterior à correção reproduziu 1 falha em 17 testes, com `TypeError` ao acessar `contexto.Sessao.salvar`.
+
+### Pendências
+
+- Nenhuma pendência relacionada a esta correção. As suítes backend e do agente não foram executadas nesta alteração restrita ao teste frontend.
+## 2026-10-18 — Terceiro teste didático: conexão confirmada
+
+- Motivo: complementar o cenário negativo com a interpretação de um diagnóstico positivo.
+- Arquivos: `agente/tests/Apresentacao/conexao.test.js`, `docs/vault/Testes-e-Validacao.md` e este registro (incluindo reposicionamento do texto da política sob seu título).
+- Comportamento: novo teste exige sucesso e mensagem com destino e interface quando a resposta simulada informa conexão confirmada. Código de produção inalterado.
+- Validação executada: `node --test agente/tests/Apresentacao/conexao.test.js`, 2 aprovados, 0 falhas. Instruções e referência a [[Testes-e-Validacao]] conferidas; nenhuma nota nova.
+- Pendências: demais cenários e integração real. Sem commit, push ou deploy.
+
+## 2026-10-18 — Segundo teste didático: conexão indisponível
+
+- Motivo: avançar na apresentação com a interpretação de uma resposta de diagnóstico simulada.
+- Arquivos: `agente/tests/Apresentacao/conexao.test.js`, `docs/vault/Testes-e-Validacao.md` e este registro.
+- Comportamento: adicionado cenário unitário que exige resultado de falha e mensagem do destino quando o diagnóstico informa `conectado: false`, mesmo sem erro do processo. Código de produção inalterado.
+- Validação executada: `node --test agente/tests/Apresentacao/conexao.test.js`, 1 aprovado, 0 falhas. Guia atualizado em [[Testes-e-Validacao]], sem novas notas; links internos existentes preservados.
+- Pendências: cenário positivo e demais testes didáticos; integração real não executada. Sem commit, push ou deploy.
+
+## 2026-10-18 — Primeiro teste didático do agente
+
+- Motivo: iniciar a construção gradual dos testes para apresentação acadêmica, com execução individual e explicação do comportamento.
+- Arquivos afetados: `agente/tests/Apresentacao/acoes.test.js`, `docs/vault/Testes-e-Validacao.md` e este registro.
+- Mudança: pasta de apresentação anteriormente vazia passa a conter um teste de rejeição de ação desconhecida, com verificação de ausência de chamadas de processo. Código de produção e testes existentes permanecem inalterados.
+- Validação executada: `node --test agente/tests/Apresentacao/acoes.test.js`, 1 aprovado, 0 falhas. Guia e link para [[Testes-e-Validacao]] conferidos; nenhuma nota nova criada.
+- Pendências: próximos cenários serão construídos gradualmente; este exemplo não comprova integração real nem cobertura completa. Sem commit, push ou deploy nesta entrega.
 
 ## 2026-09-10 — Padronização do suporte online do chat compartilhado
 
