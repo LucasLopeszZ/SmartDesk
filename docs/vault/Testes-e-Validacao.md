@@ -4,6 +4,18 @@ tags: [smartdesk, testes, validacao]
 
 # Testes e Validação
 
+## Apresentação simplificada — 2026-10-19
+
+Estado atual: **6 cenários em 5 arquivos** de `agente/tests/Apresentacao`; os 8 cenários avançados foram movidos para `agente/tests/complementares`, mantendo a profundidade dos caminhos e os auxiliares compartilhados. A suíte técnica anterior foi preservada. Guia atual e PDF de 5 páginas: [[Apresentacao-dos-Testes-do-Agente]].
+
+Execução nesta revisão: apresentação e complementares juntos, **14 aprovados e 0 falhas** (6 + 8). Não foram repetidos os testes técnicos anteriores, frontend ou backend. Os registros de 14 cenários na pasta de apresentação abaixo descrevem a versão anterior, não a organização atual.
+
+## Suíte de apresentação concluída — 2026-10-18
+
+Guia atual e fonte única das instruções didáticas: [[Apresentacao-dos-Testes-do-Agente]]. Contém os 14 cenários em 11 arquivos, mapeamento das funções reais, classificação, limites, comandos e roteiro de demonstração. Os registros de construção gradual abaixo são históricos; os testes agora estão nas respectivas subpastas temáticas.
+
+Revisão final: 14 testes de apresentação aprovados, 0 falhas; 32 testes existentes do agente aprovados, 0 falhas. Primeira execução restrita teve 4 falhas de permissão `EPERM` em arquivos temporários; execução autorizada fora dessa restrição passou integralmente. Nenhum reparo real, acesso à API de produção, teste web/backend ou teste `powershell.test.js` executado nesta revisão. Código de produção inalterado.
+
 Ver também: [[Registro-de-Alteracoes]] · [[Seguranca]] · [[Pendencias]]
 
 ## 2026-10-19 — Teste de sanitização do painel técnico
@@ -25,6 +37,58 @@ Validação executada: `npm.cmd --prefix frontend test` — 17 testes passaram e
 Os 39 testes foram executados durante a implementação. A atualização posterior de documentação verificou links e coerência, sem repetir a suíte. Auditorias são resultados daquele momento, não garantia permanente.
 
 ## Como executar
+
+### Organização para escrita manual (2026-10-18)
+
+A pedido do usuário, criadas somente as subpastas `acoes`, `conexao`, `execucao`, `chamados`, `api`, `sessao`, `armazenamento` e `sincronizacao` em `agente/tests/Apresentacao`. Nenhum teste novo foi escrito nesta etapa; arquivos existentes foram preservados onde estavam. Pastas vazias existem localmente, mas não são versionadas pelo Git até receberem arquivos.
+
+Roteiro: ações e conexão exercitam `systemActions.js`; execução e chamados exercitam os handlers de `main.js`; API exercita `apiClient.js`; sessão e sincronização exercitam `offlineManager.js`; armazenamento exercita `offlineStore.js`. Os handlers de Electron exigem simulações próprias, não o auxiliar de ações. A estrutura organiza o estudo, sem garantir cobertura total do sistema.
+
+Próximo exercício manual: criar `conexao/resposta-invalida.test.js`, simular JSON sem o campo `conectado`, solicitar `testar-conexao` e verificar resultado `falha` com mensagem de diagnóstico inválido. Usar um objeto vazio transformado em texto para atingir a validação do campo, não um texto que falha antes no parser JSON. Para arquivos nas subpastas, o caminho do auxiliar é `../../helpers/actionsHarness`. Executar individualmente pela raiz com `node --test agente/tests/Apresentacao/conexao/resposta-invalida.test.js` depois de escrever o arquivo. Ainda não criado nem executado.
+
+### Apresentação acadêmica do agente — primeiro teste (2026-10-18)
+
+Arquivo: `agente/tests/Apresentacao/acoes.test.js`. A pasta já existia vazia e foi reaproveitada. Este exemplo didático complementa a suíte existente, sem representar cobertura de todo o agente.
+
+Na raiz do projeto, execute:
+
+```powershell
+node --test agente/tests/Apresentacao/acoes.test.js
+```
+
+O teste unitário prepara o módulo real `systemActions.js` usando `helpers/actionsHarness.js`, solicita `acao-inexistente` e verifica duas condições: resultado `falha` e nenhuma chamada de processo. O auxiliar substitui a execução de processos por uma simulação que registra as chamadas; não executa reparos reais nem acessa o servidor. Não verifica integração com Windows, Electron ou backend.
+
+Para apresentar, explique a sequência preparar, agir e verificar. `async` e `await` aguardam o resultado da ação; `assert.equal` compara valores e faz o teste reprovar quando forem diferentes. A ação rejeitada é o comportamento esperado, portanto o teste passa. Não é necessário alterar código de produção para simular esse cenário negativo.
+
+Validação executada em 2026-10-18: comando acima, 1 teste aprovado e 0 falhas.
+
+### Apresentação acadêmica — conexão indisponível (2026-10-18)
+
+Arquivo: `agente/tests/Apresentacao/conexao.test.js`. Executar individualmente na raiz:
+
+```powershell
+node --test agente/tests/Apresentacao/conexao.test.js
+```
+
+O auxiliar recebe em `stdout` um JSON simulado com `conectado: false`, destino `www.microsoft.com:443` e interface vazia. O processo simulado termina sem erro; a função real `testarConexao()` em `agente/src/systemActions.js` interpreta o JSON e deve retornar `falha`. O teste verifica uma chamada ao executor, o resultado e a mensagem referente ao destino. Isso evita aceitar como sucesso de conexão apenas o encerramento normal do processo.
+
+Para explicar: fornecemos uma resposta de diagnóstico conhecida e conferimos a interpretação do agente. `JSON.stringify` transforma o objeto em texto, como a saída do PowerShell; `assert.match` verifica um trecho da mensagem. Nenhuma conexão real ou comando PowerShell é executado. O cenário não comprova ausência geral de internet, funcionamento do comando no Windows ou integração com o backend.
+
+Validação inicial executada: `node --test agente/tests/Apresentacao/conexao.test.js`, 1 aprovado, 0 falhas.
+
+### Apresentação acadêmica — conexão confirmada (2026-10-18)
+
+Adicionado ao mesmo `conexao.test.js` o cenário com `conectado: true` e interface `Ethernet`. Verifica uma solicitação ao executor simulado, resultado `sucesso` e mensagem com destino e interface. Exercita o caminho positivo da função real `testarConexao()`; não verifica a rede real.
+
+Para executar somente este cenário, na raiz:
+
+```powershell
+node --test --test-name-pattern="conexao TCP confirmada" agente/tests/Apresentacao/conexao.test.js
+```
+
+Validação executada após a inclusão: `node --test agente/tests/Apresentacao/conexao.test.js`, 2 aprovados e 0 falhas. O teste negativo anterior também foi executado. Para apresentar, compare as entradas `false` e `true` e as respectivas expectativas `falha` e `sucesso`. O teste não força a resposta final: fornece a saída simulada do processo e confere a interpretação feita pelo código real.
+
+### Suítes gerais
 
 Na raiz, com o ambiente virtual ativado e as dependências de desenvolvimento instaladas:
 
