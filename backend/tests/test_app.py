@@ -3,7 +3,7 @@ from app import create_app
 # esse teste daqui é pros __init__.py e extensions.py
 
 def test_jwt_secret_key_validation(monkeypatch):
-    # Altera isoladamente a propriedade do Config APENAS durante este teste
+    # altera o config só por esse teste
     monkeypatch.setattr('app.config.Config.JWT_SECRET_KEY', 'chave_curta')
     
     with pytest.raises(RuntimeError) as excinfo:

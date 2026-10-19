@@ -1,4 +1,6 @@
 import uuid
+
+from flask_jwt_extended import verify_jwt_in_request
 from app.models import Procedimento
 from app.offline import salvar_evento
 
@@ -24,11 +26,11 @@ def test_salvar_evento_idempotencia(app, test_user, auth_header):
     dados = {'evento_id': event_uuid, 'tipo': 'dism', 'resultado': 'sucesso'}
 
     with app.test_request_context(headers=auth_header):
-        from flask_jwt_extended import create_access_token
-        # Simula ambiente autenticado via JWT
-        proc1 = Procedimento(tipo="dism", resultado="sucesso", usuario_id=test_user.id)
+        # força a leitura do header JWT para que o get funcione
+        verify_jwt_in_request()
         
         # Primeira requisição: Criado (201)
+        proc1 = Procedimento(tipo="dism", resultado="sucesso", usuario_id=test_user.id)
         res1, status1 = salvar_evento(proc1, dados, recurso='procedimento')
         assert status1 == 201
 
