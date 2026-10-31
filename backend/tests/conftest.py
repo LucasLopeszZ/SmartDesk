@@ -1,6 +1,7 @@
 import os
 
 import pytest
+from flask_jwt_extended import create_access_token
 
 os.environ['DATABASE_URL'] = 'sqlite:///:memory:'
 os.environ['JWT_SECRET_KEY'] = 'chave-de-teste-com-tamanho-seguro-para-jwt'
@@ -64,3 +65,23 @@ def tokens(client, usuarios):
             ('usuario', usuarios['usuario'], 'senha-usuario'),
         )
     }
+
+
+@pytest.fixture
+def test_user(app):
+    user = Usuario(
+        nome="Usuario Teste",
+        email="teste@empresa.com",
+        papel="usuario",
+        maquina="DESKTOP-TESTE"
+    )
+    user.set_senha("uma_senha_ai")
+    db.session.add(user)
+    db.session.commit()
+    return user
+
+
+@pytest.fixture
+def auth_header(app, test_user):
+    token = create_access_token(identity=str(test_user.id), additional_claims={'papel': test_user.papel})
+    return {'Authorization': f'Bearer {token}'}

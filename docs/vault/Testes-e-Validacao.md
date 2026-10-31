@@ -4,6 +4,16 @@ tags: [smartdesk, testes, validacao]
 
 # Testes e Validação
 
+## 2026-10-31 — Suíte consolidada das branches
+
+A base `origin/main` (`3892258`) já continha os testes do frontend. Da `teste` (`a9645e7`) vieram 14 cenários do agente em subpastas com seus auxiliares e os testes complementares do backend. Da `Teste-Natan` (`131f1ad`) vieram os testes de aplicação, configuração, validação, modelos e eventos offline. `desenvolvimento` e `codex/desenvolvimento` apontavam para o mesmo commit da main e não acrescentavam testes.
+
+Os testes existentes da main foram preservados. Os cenários adicionais de modelos e offline estão em `test_models_complementar.py` e `test_offline_complementar.py`; as fixtures de usuário e autorização convivem com as da suíte original. Os testes de configuração carregam o código de configuração em um contexto isolado, e os de rotas protegidas usam tokens de teste para alcançar a validação do corpo.
+
+Na raiz, com o ambiente Python de testes ativo, `npm.cmd test` executa os três grupos. Para rodá-los separadamente: `npm.cmd run test:frontend`, `npm.cmd run test:backend` e `npm.cmd run test:agente`. O comando do agente agora inclui subpastas e testes no primeiro nível.
+
+Validação antes da integração, em cópia isolada da main no Windows: **17 frontend, 70 backend e 52 agente; 139 aprovados**. Executados os três grupos separadamente, incluindo os testes de PowerShell. A primeira execução do backend teve 69 aprovações e 1 erro de preparação do diretório temporário do pytest; a repetição integral passou. O backend emitiu 114 avisos de depreciação (`utcnow` e `Query.get`). Não houve acesso ao servidor de produção nem validação ponta a ponta do instalador.
+
 Ver também: [[Registro-de-Alteracoes]] · [[Seguranca]] · [[Pendencias]]
 
 ## 2026-10-19 — Teste de sanitização do painel técnico
@@ -76,4 +86,4 @@ Cobertura nova: confirmação de persistência/rejeição/falha de banco no chat
 
 Os scripts de todas as ações foram analisados pelo parser do Windows PowerShell. Testes nativos usam funções substitutas; a limpeza foi executada apenas contra arquivos fictícios em pasta temporária isolada, conferindo raiz, arquivo antigo com colchetes, arquivo recente, pasta vizinha e junction. Não foram executados reparos reais, UAC, impressão física, instalador ou deploy. Consulte [[Reparos-Windows]] e [[Chat-Tempo-Real]].
 
-O conjunto completo do agente pode ser executado com `node --test agente/tests/*.test.js`. Os testes específicos de PowerShell são ignorados em sistemas que não sejam Windows.
+O conjunto completo do agente pode ser executado na raiz com `npm.cmd run test:agente`. Os testes específicos de PowerShell são ignorados em sistemas que não sejam Windows.

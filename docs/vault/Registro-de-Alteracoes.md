@@ -4,6 +4,14 @@ tags: [smartdesk, historico, alteracoes]
 
 # Registro de Alterações
 
+## 2026-10-31 — Consolidação dos testes na main
+
+- Motivo: integrar as suítes das outras branches somente após validar a combinação completa, sem apagar testes existentes nem incluir alterações locais não relacionadas.
+- Arquivos: `agente/tests/Apresentacao`, `agente/tests/complementares` e três auxiliares respectivos; `backend/tests` (fixtures, testes complementares e guia); `package.json` (descoberta recursiva dos testes do agente); esta nota e [[Testes-e-Validacao]]. Sem mudanças na lógica da aplicação.
+- Integração: base `3892258`; fontes `teste` (`a9645e7`) e `Teste-Natan` (`131f1ad`). Incorporados apenas os arquivos necessários aos testes. As remoções da segunda branch não foram aplicadas; as duas versões dos testes de modelos e offline continuam ativas.
+- Validação executada antes da publicação: 17 testes do frontend, 70 do backend e 52 do agente aprovados, incluindo PowerShell. Primeira execução do backend bloqueada no preparo de um diretório temporário em um caso; repetição completa com acesso apropriado passou. Comandos e limites em [[Testes-e-Validacao]].
+- Pendências: avisos de depreciação do backend não tratados nesta entrega de testes. Nenhum teste em produção ou deploy manual realizado.
+
 Ver também: [[Índice]] · [[Seguranca]] · [[Hospedagem-Render]] · [[Testes-e-Validacao]]
 
 ## Política de documentação
