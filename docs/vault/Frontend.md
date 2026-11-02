@@ -50,3 +50,7 @@ Electron tem cópias locais de visual.css, visual.js e img/logo.png para que o p
 ## 2026-09-18 — Logo transparente
 
 A nova imagem fornecida substitui a logo anterior no frontend e no Electron. Confirmado PNG 960x540 com canal alpha e fundo transparente (alpha zero no canto). Removidos inversão, amplificação de brilho e mistura de cores do tema; a logo branca agora usa as cores originais. Mantido o enquadramento CSS das margens transparentes, sem edição do bitmap. Esta atualização substitui a limitação de contraste descrita em 17 de setembro. Ver [[Agente-Desktop]].
+
+## Exclusão de contas
+
+No painel técnico, abra **Cadastro**, localize nome e e-mail e use **Excluir** na linha desejada. Cancelar preserva a conta. Ao confirmar, a lista é atualizada após a resposta do servidor. A própria linha mostra **Sua conta**. Consulte [[Perfis-de-Acesso]] para os bloqueios.

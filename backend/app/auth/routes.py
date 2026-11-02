@@ -1,7 +1,9 @@
 from flask import Blueprint, request, jsonify
-from flask_jwt_extended import create_access_token
+from flask_jwt_extended import create_access_token, get_jwt_identity
+from sqlalchemy import or_
+from sqlalchemy.exc import IntegrityError
 from app.extensions import db, limiter
-from app.models import Usuario
+from app.models import Usuario, Chamado, Procedimento, Mensagem, EventoOffline, ContaExcluida
 from app.auth.decorators import papel_requerido
 
 bp = Blueprint('auth', __name__, url_prefix='/api/auth')
@@ -26,11 +28,11 @@ def login():
     if not usuario or not usuario.checar_senha(senha):
         return jsonify({'erro': 'E-mail ou senha inválidos'}), 401
 
-    # additional_claims: dados extras que vão dentro do próprio token,
-    # assim não precisamos consultar o banco de novo só pra saber o papel.
+    # Os dados do token são revalidados com a conta atual em cada operação.
     token = create_access_token(
         identity=str(usuario.id),
-        additional_claims={'papel': usuario.papel, 'nome': usuario.nome}
+        additional_claims={'papel': usuario.papel, 'nome': usuario.nome,
+                           'conta': usuario.criado_em.isoformat()}
     )
     return jsonify({'access_token': token, 'usuario': usuario.to_dict()})
 
@@ -69,3 +71,43 @@ def criar_usuario():
 def listar_usuarios():
     usuarios = Usuario.query.order_by(Usuario.nome).all()
     return jsonify([u.to_dict() for u in usuarios])
+
+
+@bp.delete('/usuarios/<int:usuario_id>')
+@papel_requerido('tecnico')
+def excluir_usuario(usuario_id):
+    if usuario_id == int(get_jwt_identity()):
+        return jsonify({'erro': 'Você não pode excluir a própria conta.'}), 409
+
+    # Serializa exclusões no PostgreSQL para evitar que dois técnicos
+    # excluam um ao outro simultaneamente e deixem o painel sem acesso.
+    tecnicos = Usuario.query.filter_by(papel='tecnico').order_by(Usuario.id).with_for_update().all()
+    if not any(t.id == int(get_jwt_identity()) for t in tecnicos):
+        return jsonify({'erro': 'Sua conta não está mais disponível.'}), 403
+    usuario = db.session.get(Usuario, usuario_id)
+    if usuario is None:
+        return jsonify({'erro': 'Conta não encontrada.'}), 404
+    if usuario.papel == 'tecnico' and len(tecnicos) <= 1:
+        return jsonify({'erro': 'Não é possível excluir o último técnico.'}), 409
+
+    # O histórico pertence ao atendimento e não deve desaparecer com uma conta.
+    possui_historico = (
+        Chamado.query.filter_by(usuario_id=usuario_id).first() is not None
+        or Procedimento.query.filter_by(usuario_id=usuario_id).first() is not None
+        or Mensagem.query.filter(or_(Mensagem.remetente_id == usuario_id,
+                                    Mensagem.destinatario_id == usuario_id)).first() is not None
+        or EventoOffline.query.filter_by(usuario_id=usuario_id).first() is not None
+    )
+    if possui_historico:
+        return jsonify({'erro': 'Esta conta possui histórico de atendimento ou sincronização e não pode ser excluída.'}), 409
+
+    try:
+        if db.session.get(ContaExcluida, usuario_id) is None:
+            db.session.add(ContaExcluida(id=usuario_id))
+        db.session.delete(usuario)
+        db.session.commit()
+    except IntegrityError:
+        # Uma referência pode ter sido criada entre a consulta e a exclusão.
+        db.session.rollback()
+        return jsonify({'erro': 'A conta possui registros vinculados e não pode ser excluída.'}), 409
+    return jsonify({'mensagem': 'Conta excluída com sucesso.'})

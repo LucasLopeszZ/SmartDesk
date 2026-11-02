@@ -87,3 +87,7 @@ Cobertura nova: confirmação de persistência/rejeição/falha de banco no chat
 Os scripts de todas as ações foram analisados pelo parser do Windows PowerShell. Testes nativos usam funções substitutas; a limpeza foi executada apenas contra arquivos fictícios em pasta temporária isolada, conferindo raiz, arquivo antigo com colchetes, arquivo recente, pasta vizinha e junction. Não foram executados reparos reais, UAC, impressão física, instalador ou deploy. Consulte [[Reparos-Windows]] e [[Chat-Tempo-Real]].
 
 O conjunto completo do agente pode ser executado na raiz com `npm.cmd run test:agente`. Os testes específicos de PowerShell são ignorados em sistemas que não sejam Windows.
+
+## 2026-11-02 — Entrega de exclusão de contas para o painel online
+
+A versão preparada a partir da main passou em 81 testes do backend e 22 do frontend. Os 11 cenários em `backend/tests/test_exclusao_contas.py` utilizam dados de teste e cobrem papéis, histórico, exclusão, sessões e falha de integridade. Os 5 em `frontend/tests/contas.test.js` cobrem confirmação, cancelamento, envio duplicado e erros. Consultar [[Perfis-de-Acesso]]. Verificação do serviço publicado deve distinguir disponibilidade do botão e execução com conta autenticada.

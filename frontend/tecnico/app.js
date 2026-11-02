@@ -163,7 +163,7 @@ async function carregarUsuarios() {
   const usuarios = await api('/auth/usuarios')
 
   if (usuarios.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="4" class="vazio">Nenhum usuário cadastrado ainda.</td></tr>'
+    tbody.innerHTML = '<tr><td colspan="5" class="vazio">Nenhum usuário cadastrado ainda.</td></tr>'
     return
   }
 
@@ -173,8 +173,39 @@ async function carregarUsuarios() {
       <td>${escapeHtml(u.email)}</td>
       <td><span class="badge ${u.papel === 'tecnico' ? 'sucesso' : 'andamento'}">${escapeHtml(u.papel)}</span></td>
       <td>${escapeHtml(u.maquina || '—')}</td>
+      <td>${String(u.id) === String(usuarioLogado.id)
+        ? '<span>Sua conta</span>'
+        : `<button type="button" class="btn-excluir-conta" data-excluir-id="${escapeHtml(u.id)}" aria-label="Excluir conta de ${escapeHtml(u.nome)}"><i class="fa-solid fa-trash" aria-hidden="true"></i> Excluir</button>`}</td>
     </tr>
   `).join('')
+  tbody.querySelectorAll('[data-excluir-id]').forEach((button) => {
+    const usuario = usuarios.find((u) => String(u.id) === button.dataset.excluirId)
+    button.addEventListener('click', () => excluirConta(usuario, button))
+  })
+}
+
+async function excluirConta(usuario, button) {
+  if (button.disabled || String(usuario.id) === String(usuarioLogado.id)) return
+  if (!window.confirm(`Excluir a conta de ${usuario.nome} (${usuario.email})?\n\nEsta ação é permanente. Contas com histórico de atendimento ou sincronização não podem ser excluídas.`)) return
+  button.disabled = true
+  button.textContent = 'Excluindo…'
+  try {
+    await api(`/auth/usuarios/${usuario.id}`, { method: 'DELETE' })
+  } catch (e) {
+    toast('⚠️ ' + e.message)
+    button.disabled = false
+    button.textContent = 'Excluir'
+    return
+  }
+  toast('✅ Conta excluída com sucesso.')
+  // A navegação pode ter mudado enquanto a solicitação estava em andamento.
+  if (document.getElementById('tabela-usuarios')) {
+    try {
+      await carregarUsuarios()
+    } catch (e) {
+      toast('⚠️ Conta excluída, mas não foi possível atualizar a lista. Abra Cadastro novamente.')
+    }
+  }
 }
 
 // ---- página inicial ao abrir ----

@@ -31,12 +31,8 @@ def create_app():
 
     @jwt.token_verification_loader
     def validar_usuario(header, payload):
-        from app.models import Usuario
-        identity = payload.get('sub')
-        if not isinstance(identity, str) or not identity.isdigit():
-            return False
-        user = db.session.get(Usuario, int(identity))
-        return user is not None and user.papel in ('usuario', 'tecnico') and user.papel == payload.get('papel')
+        from app.models import conta_do_token
+        return conta_do_token(payload) is not None
 
     @app.after_request
     def security_headers(response):

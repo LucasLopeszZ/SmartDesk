@@ -585,3 +585,10 @@ Motivo: solicitação de versionar e enviar todas as atualizações pendentes an
 Validação executada: 32 testes de login, segurança, ações simuladas e persistência passaram; git diff --check sem erros. Busca por padrões comuns de credenciais nos arquivos novos de código/documentação não encontrou correspondências; isso não é auditoria completa de segurança. Não repetidos build do instalador, testes PowerShell, reparos reais ou deploy. O script dist ainda depende de electron-builder ausente; usar make, conforme [[Agente-Desktop]]. PDFs são exportações históricas de [[Plano-de-Implantacao]], cuja nota permanece fonte editável. Commit/push verificados separadamente ao concluir o envio; não equivalem à publicação no Render.
 
 Conferência do índice: .gitattributes acrescentado para tratar PDFs como binários e evitar conversão de finais de linha; removida linha vazia excedente ao final do plano. Nenhum conteúdo dos PDFs alterado.
+
+## 2026-11-02 — Exclusão de contas no painel técnico web
+
+- Motivo: disponibilizar no painel online o fluxo já validado localmente.
+- Comportamento e arquivos: confirmação no cadastro (`frontend/tecnico/index.html`, `app.js`, `frontend/shared/style.css`); autorização, preservação de histórico e validação da identidade no HTTP e no chat (`backend/app/auth/routes.py`, `models.py`, `__init__.py` e `chat/socket_events.py`).
+- Validação: 81 testes do backend e 22 do frontend aprovados. Inclui `test_exclusao_contas.py` e `contas.test.js`. Referências: [[Frontend]], [[Perfis-de-Acesso]] e [[Testes-e-Validacao]].
+- Antes da publicação, o serviço no Render respondeu em /health, mas o JavaScript não continha a ação e OPTIONS não listava DELETE. A confirmação do deploy será feita após o envio. Nenhuma exclusão em produção faz parte dessa verificação.

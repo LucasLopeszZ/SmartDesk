@@ -32,6 +32,26 @@ class Usuario(db.Model):
         }
 
 
+class ContaExcluida(db.Model):
+    """Reserva a identidade de tokens antigos, sem manter dados pessoais."""
+    __tablename__ = 'contas_excluidas'
+    id = db.Column(db.Integer, primary_key=True, autoincrement=False)
+
+
+def conta_do_token(payload):
+    identity = payload.get('sub')
+    if not isinstance(identity, str) or not identity.isdigit():
+        return None
+    user = db.session.get(Usuario, int(identity))
+    if not user or user.papel not in ('usuario', 'tecnico') or user.papel != payload.get('papel'):
+        return None
+    # SQLite pode reutilizar IDs apagados. Um token anterior não pode acessar
+    # uma conta nova que recebeu o mesmo ID, nem no chat.
+    if 'conta' in payload:
+        return user if payload['conta'] == user.criado_em.isoformat() else None
+    return user if db.session.get(ContaExcluida, user.id) is None else None
+
+
 # ------------------------------------------------------------------
 # Chamado: aberto pelo usuário, acompanhado pelo técnico.
 # ------------------------------------------------------------------

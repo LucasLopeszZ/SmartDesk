@@ -2,7 +2,7 @@ from flask import session, request, current_app
 from flask_socketio import join_room, emit, disconnect
 from flask_jwt_extended import decode_token
 from app.extensions import socketio, db
-from app.models import Mensagem, Usuario
+from app.models import Mensagem, Usuario, conta_do_token
 from sqlalchemy.exc import SQLAlchemyError
 
 
@@ -10,8 +10,8 @@ def authenticated_user(token):
     payload = decode_token(token)
     if payload.get('type') != 'access':
         raise ValueError('Token invalido')
-    user = db.session.get(Usuario, int(payload['sub']))
-    if not user or user.papel not in ('usuario', 'tecnico') or user.papel != payload.get('papel'):
+    user = conta_do_token(payload)
+    if not user:
         raise ValueError('Usuario invalido')
     return user
 
