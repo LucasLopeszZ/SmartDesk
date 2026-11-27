@@ -91,3 +91,9 @@ O conjunto completo do agente pode ser executado na raiz com `npm.cmd run test:a
 ## 2026-11-02 — Entrega de exclusão de contas para o painel online
 
 A versão preparada a partir da main passou em 81 testes do backend e 22 do frontend. Os 11 cenários em `backend/tests/test_exclusao_contas.py` utilizam dados de teste e cobrem papéis, histórico, exclusão, sessões e falha de integridade. Os 5 em `frontend/tests/contas.test.js` cobrem confirmação, cancelamento, envio duplicado e erros. Consultar [[Perfis-de-Acesso]]. Verificação do serviço publicado deve distinguir disponibilidade do botão e execução com conta autenticada.
+
+## 2026-11-26 — Chat do agente
+
+Doze testes direcionados passaram, cobrindo envio entre agente e painel, histórico, permissões e entradas inválidas. Foram registrados 28 avisos de depreciação. A validação em produção permanece pendente.
+
+Suíte completa do backend na cópia de publicação: 90 testes aprovados e 164 avisos de depreciação.

@@ -592,3 +592,13 @@ Conferência do índice: .gitattributes acrescentado para tratar PDFs como biná
 - Comportamento e arquivos: confirmação no cadastro (`frontend/tecnico/index.html`, `app.js`, `frontend/shared/style.css`); autorização, preservação de histórico e validação da identidade no HTTP e no chat (`backend/app/auth/routes.py`, `models.py`, `__init__.py` e `chat/socket_events.py`).
 - Validação: 81 testes do backend e 22 do frontend aprovados. Inclui `test_exclusao_contas.py` e `contas.test.js`. Referências: [[Frontend]], [[Perfis-de-Acesso]] e [[Testes-e-Validacao]].
 - Antes da publicação, o serviço no Render respondeu em /health, mas o JavaScript não continha a ação e OPTIONS não listava DELETE. A confirmação do deploy será feita após o envio. Nenhuma exclusão em produção faz parte dessa verificação.
+
+## 2026-11-26 — Correção do chat do agente
+
+- Motivo: agente recebia erro 404 ao consultar contatos no servidor online.
+- Arquivos: backend/app/chat/routes.py, backend/app/chat/socket_events.py, backend/tests/test_chat_http.py e notas [[Chat-Tempo-Real]] e [[Testes-e-Validacao]].
+- Mudança: disponibiliza contatos e envio HTTP autenticado, integrado ao chat do painel.
+- Validação: 12 testes direcionados passaram; 28 avisos de depreciação.
+- Pendência: publicação no Render e teste entre agente e painel online.
+
+- Validação complementar: suíte completa do backend com 90 testes aprovados e 164 avisos de depreciação.
