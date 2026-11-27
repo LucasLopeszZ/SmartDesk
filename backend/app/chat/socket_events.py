@@ -44,17 +44,19 @@ def ao_receber_mensagem(dados):
         emit('erro', {'mensagem': 'Autenticacao necessaria'})
         disconnect()
         return {'ok': False, 'erro': 'Autenticacao necessaria'}
+    return salvar_mensagem(user, dados)
+
+
+def salvar_mensagem(user, dados):
+    """Mesmo contrato de persistência para Socket.IO e agente via HTTP."""
     if not isinstance(dados, dict):
-        emit('erro', {'mensagem': 'Mensagem invalida'})
         return {'ok': False, 'erro': 'Mensagem invalida'}
     recipient_id = dados.get('destinatario_id')
     text = dados.get('texto')
     if type(recipient_id) is not int or not isinstance(text, str) or not 1 <= len(text.strip()) <= 4000:
-        emit('erro', {'mensagem': 'Destinatario ou texto invalido (maximo 4000 caracteres)'})
         return {'ok': False, 'erro': 'Destinatario ou texto invalido (maximo 4000 caracteres)'}
     recipient = db.session.get(Usuario, recipient_id)
     if not recipient or recipient.id == user.id or (user.papel != 'tecnico' and recipient.papel != 'tecnico'):
-        emit('erro', {'mensagem': 'Destinatario nao permitido'})
         return {'ok': False, 'erro': 'Destinatario nao permitido'}
     mensagem = Mensagem(remetente_id=user.id, destinatario_id=recipient.id, texto=text.strip())
     try:
@@ -74,7 +76,7 @@ def ao_receber_mensagem(dados):
             connections.pop(sid, None)
             continue
         if viewer.id in (recipient.id, user.id):
-            emit('mensagem', payload, to=sid)
+            socketio.emit('mensagem', payload, to=sid, namespace='/')
     # Socket.IO acknowledgement confirms persistence, not that the recipient read it.
     return {'ok': True, 'mensagem': payload}
 

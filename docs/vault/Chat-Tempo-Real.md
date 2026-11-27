@@ -28,3 +28,7 @@ A entrada ainda associa uma sala ao usuário, mas a entrega protegida ocorre por
 ## Limitações
 
 A interface do usuário escolhe o primeiro técnico cadastrado via `/api/chat/tecnico-padrao`; seleção entre vários técnicos ainda é pendente. No Render gratuito, suspensões podem interromper a conexão. Históricos ainda não têm paginação.
+
+## 2026-11-26 — Chat do agente
+
+Adicionadas rotas autenticadas para listar contatos e enviar mensagens pelo agente. O envio HTTP e o chat do painel compartilham a persistência das mensagens. Ver [[Testes-e-Validacao]].
