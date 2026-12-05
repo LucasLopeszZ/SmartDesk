@@ -22,6 +22,7 @@ Cofre de documentação do projeto SmartDesk. Abra a pasta `docs/vault` como cof
 - [[Seguranca]] — correções, riscos restantes e limites da revisão
 - [[Hospedagem-Render]] — configuração e passos de implantação
 - [[Testes-e-Validacao]] — execução dos testes e resultados registrados
+- [[Apresentacao-dos-Testes-do-Agente]] — apresentação simplificada com 6 cenários, código explicado e PDF; 8 cenários preservados como complementares
 - [[Decisoes-Tecnicas]] — escolhas e justificativas
 - [[Pendencias]] — tarefas ainda necessárias
 
