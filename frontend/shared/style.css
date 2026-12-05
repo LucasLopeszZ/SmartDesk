@@ -140,6 +140,12 @@ form.form-inline button { border-radius: 6px; }
 .msg-outro { align-self: flex-start; background: #eee; color: #333; }
 #chat-form { display: flex; border-top: 1px solid #ddd; }
 #chat-form input { flex: 1; border: none; padding: 10px; }
+#chat-form input { min-width: 0; }
+#chat-contatos { margin: 4px 10px; padding: 6px; max-width: calc(100% - 20px); }
+#chat-painel label { margin: 0 10px; font-size: 12px; }
+#chat-status { margin: 0; padding: 8px 10px; font-size: 12px; overflow-wrap: anywhere; }
+#chat-mensagens { min-height: 0; }
+.msg { overflow-wrap: anywhere; }
 #chat-form button { background: #0f4aa3; color: white; border: none; padding: 0 16px; cursor: pointer; }
 
 @media (max-width: 480px) {

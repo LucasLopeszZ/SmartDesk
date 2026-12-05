@@ -34,6 +34,10 @@ def create_app():
         from app.models import conta_do_token
         return conta_do_token(payload) is not None
 
+    @jwt.token_verification_failed_loader
+    def conta_indisponivel(header, payload):
+        return {'erro': 'Sessão inválida. Entre novamente.'}, 401
+
     @app.after_request
     def security_headers(response):
         response.headers['X-Content-Type-Options'] = 'nosniff'

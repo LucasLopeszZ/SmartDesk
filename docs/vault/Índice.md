@@ -1,4 +1,4 @@
-﻿---
+---
 tags: [smartdesk, indice]
 ---
 
@@ -45,3 +45,9 @@ Requisitos formais: autenticação JWT, cadastro/login, base de conhecimento, co
 - [[Modo-Offline]] — sessão local, reparos, chamados e sincronização do agente
 
 - [[Plano-de-Implantacao]] — planejamento de infraestrutura, rollout, migração, capacitação e sustentação.
+
+## Atividades acadêmicas
+
+- [[Plano-de-Manutencao-Comercial-Alpha]] - plano de manutenção para o cenário de estoque e vendas da atividade AS_MS_01.
+- [[Guia-de-Estudos-ADS]] - guia de revisão de 14 disciplinas, exemplos, 22 questões comentadas e PDF.
+- [[Guia-Metodos-e-Ordenacao]] - aprofundamento de Scrum, Kanban, modelos de desenvolvimento e algoritmos de ordenação; PDF de estudo.

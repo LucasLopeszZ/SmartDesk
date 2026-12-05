@@ -151,3 +151,7 @@ O Electron passa a usar https://smartdesk-071s.onrender.com por padrao. Variavei
 ## 2026-09-20 — Publicação do frontend atualizado
 
 Versão ativa: a286615, deploy dep-danvokn40ujc73dcecdg, estado Deploy succeeded | Live. Publicação manual concluída após envio do novo tema web para main. /health e arquivos públicos do tema responderam HTTP 200; HTML técnico referencia visual.css; login conferido visualmente com a nova logo. Não foram testados fluxos autenticados. Atualizar abas antigas com Ctrl+F5 se necessário. Auto-Deploy permanece desligado; próximos envios exigem publicação manual. Detalhes em [[Frontend]] e [[Registro-de-Alteracoes]].
+
+## 2026-11-02 — Exclusão de contas publicada no Render
+
+Deploy manual do commit `f50bbf4` da main, identificado por `dep-dbka470473hc73838s50`, confirmado como **Deploy succeeded | Live**. Verificações públicas após a publicação: /health retornou ok, o HTML técnico contém a coluna Ações, o JavaScript contém o fluxo de exclusão e OPTIONS no recurso de conta anuncia DELETE. A verificação em produção foi somente de leitura. Regras em [[Perfis-de-Acesso]].

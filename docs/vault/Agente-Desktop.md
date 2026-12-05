@@ -4,6 +4,14 @@ tags: [smartdesk, agente, electron]
 
 # Agente Desktop
 
+## Distribuição do instalador
+
+Versão publicada em 2026-10-30: [SmartDesk 1.0.0 - Windows x64](https://github.com/LucasLopeszZ/SmartDesk/releases/tag/v1.0.0). Baixar `SmartDesk-1.0.0-Setup.exe` em Assets. Pacote gerado do commit `a9645e76bf32461cc9f0a387803d65239691941a`, ramo `teste`; essa versão não implica publicação do painel web.
+
+O instalador Windows x64 é distribuído pelos assets de GitHub Releases, separado do histórico de código. A pasta `agente/out/` permanece ignorada pelo Git; o executável ultrapassa o limite de arquivos de commits comuns.
+
+Para preparar uma versão, executar `npm.cmd run make` na pasta `agente`, conferir o sucesso do Electron Forge e usar o instalador em `out/make/squirrel.windows/x64`. Publicar uma release vinculada ao commit usado na geração, verificar tamanho e SHA-256 do asset e registrar o resultado em [[Registro-de-Alteracoes]]. A conclusão do empacotamento não substitui o teste de instalação em outro computador.
+
 Ver também: [[Arquitetura]] · [[Frontend]] · [[Seguranca]] · [[Testes-e-Validacao]]
 
 O Electron carrega páginas locais para funcionar offline. `SMARTDESK_API_URL` ou `SMARTDESK_APP_URL` configuram a API; o padrão atual é o servidor HTTPS do Render. Painel técnico e chat online ficam no portal. Consulte [[Modo-Offline]].
@@ -95,3 +103,15 @@ Removida, a pedido do usuário, a faixa com estado do servidor, contadores e bot
 A configuração atual adicionada pelo usuário usa Electron Forge e Squirrel por npm run make na pasta agente. O erro Authors is required vinha da ausência de author em package.json. Campo preenchido com o identificador de autoria informado pelo usuário, sem e-mail. O electron-winstaller instalado utiliza esse campo para gerar authors no nuspec.
 
 Validação: npm.cmd run make concluído com sucesso para win32/x64; artefatos em agente/out/make/squirrel.windows/x64. Não foi executado o instalador nem validada a instalação. O script dist ainda referencia electron-builder, ausente das dependências atuais; o fluxo validado é make. Ver [[Registro-de-Alteracoes]].
+
+## 2026-11-02 — Ícone do agente no Windows
+
+A janela do Electron e o empacotador Forge usam o mesmo `agente/logo.ico` (símbolo branco em fundo azul). A opção `packagerConfig.icon` define o ícone do aplicativo, e `setupIcon` define o do instalador Squirrel. Para gerar os executáveis, execute `npm.cmd run make` em `agente`. Veja [[Registro-de-Alteracoes]] para as verificações da entrega.
+
+## Revisão de 2026-11-05
+
+Chat integrado ao servidor por IPC específico e HTTP autenticado, com consulta periódica enquanto aberto. Botão de entrada pela conta salva restaurado. Detalhes em [[Chat-Tempo-Real]] e [[Modo-Offline]]. Envio/recebimento e entrada offline conferidos em perfil temporário. Novo instalador ainda não gerado.
+
+## 2026-11-26 — Validação do formulário de login
+
+O formulário do agente deixa de aceitar e-mail ou senha contendo somente espaços e exibe “Preencha e-mail e senha.” sem enviar a tentativa ao servidor. Isso evita uma mensagem de credencial inválida para um preenchimento que, na prática, está vazio. O acesso pela conta salva permanece disponível para quem já concluiu um login online neste computador. Cobertura automatizada em `agente/tests/login.test.js`; ver [[Testes-e-Validacao]] e [[Registro-de-Alteracoes]].

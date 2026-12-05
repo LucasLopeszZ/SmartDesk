@@ -27,8 +27,18 @@ A entrada ainda associa uma sala ao usuário, mas a entrega protegida ocorre por
 
 ## Limitações
 
-A interface do usuário escolhe o primeiro técnico cadastrado via `/api/chat/tecnico-padrao`; seleção entre vários técnicos ainda é pendente. No Render gratuito, suspensões podem interromper a conexão. Históricos ainda não têm paginação.
+A interface web do usuário inicia com o primeiro técnico cadastrado via `/api/chat/tecnico-padrao`, mas permite trocar pelo seletor de contatos. No Render gratuito, suspensões podem interromper a conexão. Históricos ainda não têm paginação.
+
+## Revisão de 2026-11-05
+
+- O formulário do agente estava sem envio implementado. Agora usa canais IPC específicos para contatos, histórico e envio; o processo principal chama a API sem expor token ao renderer.
+- `GET /api/chat/contatos` limita usuários comuns aos técnicos. `POST /api/chat/mensagens` compartilha validação, persistência e entrega Socket.IO com o evento existente. Histórico valida contato e perfil.
+- O agente consulta o histórico a cada cinco segundos enquanto aberto, sem sobrepor consultas lentas. Chat exige servidor disponível e não usa a fila offline de chamados. Rascunho preservado em falhas de envio ou confirmação.
+- No painel web, **Conversar** abre explicitamente a conversa. Reconexão recarrega o histórico e erros ficam visíveis. Há seleção de contatos e rascunhos separados por conversa. Se a biblioteca Socket.IO não carregar, envio HTTP e consulta periódica permitem continuar conversando.
+- IDs ordenam mensagens recebidas ao vivo e do histórico. Confirmação indica persistência, não leitura.
+
+Validação manual local: técnico enviou pelo navegador, agente recebeu, agente respondeu e painel recebeu. Banco em memória e perfil Electron separados. Evidência em `tmp/revisao-chat/chat-validado.png`. Ver [[Testes-e-Validacao]] e [[Registro-de-Alteracoes]].
 
 ## 2026-11-26 — Chat do agente
 
-Adicionadas rotas autenticadas para listar contatos e enviar mensagens pelo agente. O envio HTTP e o chat do painel compartilham a persistência das mensagens. Ver [[Testes-e-Validacao]].
+Adicionadas rotas autenticadas para contatos e envio HTTP, com persistência compartilhada. Ver [[Testes-e-Validacao]].

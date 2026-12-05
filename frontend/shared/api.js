@@ -18,14 +18,29 @@ const Sessao = {
   },
   usuario() {
     const bruto = sessionStorage.getItem('smartdesk_usuario')
-    return bruto ? JSON.parse(bruto) : null
+    if (!bruto) return null
+    try { return JSON.parse(bruto) }
+    catch {
+      this.limpar()
+      return null
+    }
   },
   limpar() {
     sessionStorage.removeItem('smartdesk_token')
     sessionStorage.removeItem('smartdesk_usuario')
   },
   estaLogado() {
-    return !!this.token()
+    return !!this.token() && !!this.usuario()
+  },
+  irParaLogin() {
+    const destino = '/login.html'
+    if (typeof window.location.replace === 'function') window.location.replace(destino)
+    else window.location.href = destino
+  },
+  encerrar() {
+    this.limpar()
+    // Substitui a tela protegida no histórico para impedir o retorno pelo botão Voltar.
+    this.irParaLogin()
   }
 }
 
@@ -45,7 +60,7 @@ async function api(caminho, opcoes = {}) {
   // Sessão expirou ou token inválido -> manda de volta pro login
   if (resposta.status === 401 && caminho !== '/auth/login') {
     Sessao.limpar()
-    window.location.href = '/login.html'
+    Sessao.irParaLogin()
     throw new Error('Sessão expirada')
   }
 

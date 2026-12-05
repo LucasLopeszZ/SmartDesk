@@ -10,5 +10,8 @@ contextBridge.exposeInMainWorld('agente', {
   sincronizar: () => ipcRenderer.invoke('sincronizar'),
   historicoLocal: () => ipcRenderer.invoke('historico-local'),
   criarChamado: body => ipcRenderer.invoke('criar-chamado-local', body),
-  abrirPainel: () => ipcRenderer.invoke('abrir-painel')
+  abrirPainel: () => ipcRenderer.invoke('abrir-painel'),
+  chatContatos: () => ipcRenderer.invoke('chat-contatos'),
+  chatHistorico: id => ipcRenderer.invoke('chat-historico', id),
+  chatEnviar: (id, texto) => ipcRenderer.invoke('chat-enviar', id, texto)
 })

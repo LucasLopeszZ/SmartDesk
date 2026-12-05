@@ -5,10 +5,14 @@ let entrando = false
 form.addEventListener('submit', async (evento) => {
   evento.preventDefault()
   if (entrando) return
-  const email = document.getElementById('email').value
+  const email = document.getElementById('email').value.trim()
   const senha = document.getElementById('senha').value
   const erro = document.getElementById('mensagem-erro')
   erro.textContent = ''
+  if (!email || !senha.trim()) {
+    erro.textContent = 'Preencha e-mail e senha.'
+    return
+  }
   entrando = true
   entrar.disabled = true
   entrar.textContent = 'Entrando…'
@@ -32,5 +36,10 @@ form.addEventListener('submit', async (evento) => {
 
 continuarOffline?.addEventListener('click', async () => {
   if (entrando) return
-  try { await window.agente.continuarOffline() } catch (e) { document.getElementById('mensagem-erro').textContent = e.message }
+  entrando = true
+  entrar.disabled = continuarOffline.disabled = true
+  document.getElementById('mensagem-erro').textContent = ''
+  try { await window.agente.continuarOffline() }
+  catch (e) { document.getElementById('mensagem-erro').textContent = String(e.message || e).replace(/^Error invoking remote method 'continuar-offline': (?:Error: )?/, '') }
+  finally { entrando = false; entrar.disabled = continuarOffline.disabled = false }
 })

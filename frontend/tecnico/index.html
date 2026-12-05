@@ -21,7 +21,7 @@
                 <a id="nav-chamados" onclick="mostrarPagina('chamados', this)"><i class="fa-solid fa-ticket" aria-hidden="true"></i>CHAMADOS</a>
                 <a id="nav-relatorio" onclick="mostrarPagina('relatorio', this)"><i class="fa-solid fa-chart-column" aria-hidden="true"></i>RELATÓRIO</a>
                 <a id="nav-cadastro" onclick="mostrarPagina('cadastro', this)"><i class="fa-solid fa-user-plus" aria-hidden="true"></i>CADASTRO</a>
-                <a onclick="Sessao.limpar(); window.location.href='../login.html'"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>SAIR</a>
+                <a onclick="Sessao.encerrar()"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>SAIR</a>
             </div>
         </div>
         <div class="rodape" id="btn-suporte-online" onclick="toggleChat()" role="button" tabindex="0"><i class="fa-solid fa-headset" aria-hidden="true"></i>SUPORTE ONLINE</div>
@@ -80,6 +80,7 @@
         <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Máquina</th><th>Ações</th></tr></thead>
         <tbody id="tabela-usuarios"></tbody>
     </table>
+    <p id="contas-status" role="status" aria-live="polite"></p>
 </template>
 
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>

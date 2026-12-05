@@ -1,9 +1,13 @@
 document.getElementById('form-login').addEventListener('submit', async (evento) => {
   evento.preventDefault()
-  const email = document.getElementById('email').value
+  const email = document.getElementById('email').value.trim()
   const senha = document.getElementById('senha').value
   const erro = document.getElementById('mensagem-erro')
   erro.textContent = ''
+  if (!email || !senha.trim()) {
+    erro.textContent = 'Preencha e-mail e senha.'
+    return
+  }
 
   try {
     const resposta = await api('/auth/login', { method: 'POST', body: { email, senha } })

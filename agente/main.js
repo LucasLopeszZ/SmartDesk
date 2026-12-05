@@ -22,7 +22,7 @@ else app.whenReady().then(() => {
       store: createStore(path.join(app.getPath('userData'), 'offline-v1.bin'), safeStorage),
       server: API_BASE_URL, send: api, session: sessao
     })
-    janela = new BrowserWindow({ width: 1000, height: 700, webPreferences: {
+    janela = new BrowserWindow({ width: 1000, height: 700, icon: path.join(__dirname, 'logo.ico'), webPreferences: {
       preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true
     } })
     janela.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
@@ -63,6 +63,20 @@ handle('status-offline', () => offline.status())
 handle('sincronizar', () => offline.sync())
 handle('historico-local', () => offline.history())
 handle('abrir-painel', () => shell.openExternal(API_BASE_URL.replace(/\/api$/, '') + '/login.html'))
+handle('chat-contatos', () => {
+  if (!sessao.usuario) throw new Error('Entre na sua conta.')
+  return api('/chat/contatos', { timeoutMs: 15000 })
+})
+handle('chat-historico', id => {
+  if (!sessao.usuario) throw new Error('Entre na sua conta.')
+  if (!Number.isInteger(id) || id <= 0) throw new Error('Contato inválido.')
+  return api('/chat/historico/' + id, { timeoutMs: 15000 })
+})
+handle('chat-enviar', (id, texto) => {
+  if (!sessao.usuario) throw new Error('Entre na sua conta.')
+  if (!Number.isInteger(id) || id <= 0 || typeof texto !== 'string' || !texto.trim() || [...texto.trim()].length > 4000) throw new Error('Contato ou mensagem inválida.')
+  return api('/chat/mensagens', { method: 'POST', timeoutMs: 15000, body: { destinatario_id: id, texto: texto.trim() } })
+})
 handle('criar-chamado-local', (body) => {
   if (!body || typeof body.titulo !== 'string' || body.titulo.trim().length < 3 || body.titulo.length > 200 ||
       !['hardware', 'impressora', 'rede', 'sistema'].includes(body.categoria) ||

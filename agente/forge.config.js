@@ -1,15 +1,19 @@
+const path = require('node:path');
 const { FusesPlugin } = require('@electron-forge/plugin-fuses');
 const { FuseV1Options, FuseVersion } = require('@electron/fuses');
+
+const appIcon = path.join(__dirname, 'logo.ico');
 
 module.exports = {
   packagerConfig: {
     asar: true,
+    icon: appIcon,
   },
   rebuildConfig: {},
   makers: [
     {
       name: '@electron-forge/maker-squirrel',
-      config: {},
+      config: { setupIcon: appIcon },
     },
     {
       name: '@electron-forge/maker-zip',

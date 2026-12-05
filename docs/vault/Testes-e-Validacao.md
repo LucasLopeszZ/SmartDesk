@@ -14,6 +14,16 @@ Na raiz, com o ambiente Python de testes ativo, `npm.cmd test` executa os três 
 
 Validação antes da integração, em cópia isolada da main no Windows: **17 frontend, 70 backend e 52 agente; 139 aprovados**. Executados os três grupos separadamente, incluindo os testes de PowerShell. A primeira execução do backend teve 69 aprovações e 1 erro de preparação do diretório temporário do pytest; a repetição integral passou. O backend emitiu 114 avisos de depreciação (`utcnow` e `Query.get`). Não houve acesso ao servidor de produção nem validação ponta a ponta do instalador.
 
+## Revisão de chat, contas e login offline — 2026-11-05
+
+Validação automatizada concluída com 75 casos de backend, 26 de frontend e 43 do agente, totalizando 144 aprovados. A suíte do agente teve uma falha ambiental em fixture de junction na execução restrita; o caso passou ao ser repetido isoladamente na pasta temporária normal do Windows. O OneDrive também fez a proteção de limpeza recusar a fixture, sem alteração do script de reparo. Foram usados apenas arquivos fictícios. Backend em SQLite na memória; 155 avisos de APIs obsoletas existentes.
+
+Novos casos cobrem envio HTTP do agente e entrega ao Socket.IO do técnico, retorno pelo histórico, entradas inválidas, permissões, bloqueio de token excluído, contagem de vínculos da exclusão, isolamento entre contas, rascunho preservado, duplo envio, consultas lentas, reconexão, fallback HTTP e acesso offline visível na interface.
+
+Conferência manual com banco temporário na porta 3002 e perfil Electron separado: login, envio técnico → agente, resposta agente → técnico e entrada pela conta salva após fechar o agente e desligar o servidor. Não foram excluídas contas reais. Exclusão foi validada nos testes automatizados. Servidor temporário e agente encerrados ao final. Não foram gerados instaladores nem feitas publicação, commit ou envio ao GitHub.
+
+Referências: [[Chat-Tempo-Real]], [[Modo-Offline]], [[Perfis-de-Acesso]] e [[Registro-de-Alteracoes]].
+
 ## Apresentação simplificada — 2026-10-19
 
 Estado atual: **6 cenários em 5 arquivos** de `agente/tests/Apresentacao`; os 8 cenários avançados foram movidos para `agente/tests/complementares`, mantendo a profundidade dos caminhos e os auxiliares compartilhados. A suíte técnica anterior foi preservada. Guia atual e PDF de 5 páginas: [[Apresentacao-dos-Testes-do-Agente]].
@@ -161,3 +171,27 @@ A versão preparada a partir da main passou em 81 testes do backend e 22 do fron
 Doze testes direcionados passaram, cobrindo envio entre agente e painel, histórico, permissões e entradas inválidas. Foram registrados 28 avisos de depreciação. A validação em produção permanece pendente.
 
 Suíte completa do backend na cópia de publicação: 90 testes aprovados e 164 avisos de depreciação.
+
+
+## 2026-11-01 — Cobertura da exclusão de contas
+
+
+- `backend/tests/test_exclusao_contas.py`: autenticação e perfil; proteção da própria conta; conta inexistente; preservação de cada vínculo (chamado, procedimento, mensagem enviada, recebida e recibo offline); exclusão sem histórico; login, JWT e chat após exclusão; proteção contra reutilização de ID, inclusive tokens legados; exclusão de outro técnico; rollback em erro de integridade.
+- `frontend/tests/contas.test.js`: renderização escapada, proteção visual da própria conta, clique e atualização da lista, cancelamento da confirmação, erro da API, prevenção de envio duplicado e erro de atualização após sucesso.
+- Testes do backend usam SQLite em memória; frontend usa Node com DOM/API simulados. Não equivalem a inspeção visual ou teste de concorrência no PostgreSQL de produção. Regras em [[Perfis-de-Acesso]].
+
+Validação desta entrega: frontend completo com **22 aprovados** e backend desta cópia local no ramo `teste` com **63 aprovados** (11 novos casos de backend e 5 de frontend). A suíte do backend foi repetida com acesso autorizado à pasta temporária após erro de preparação do teste de backup; resultado final sem falhas, com 126 avisos de APIs obsoletas. Suíte do agente não repetida nesta mudança. Detalhes em [[Registro-de-Alteracoes]].
+
+## 2026-11-04 — Planilha manual organizada por módulos
+
+Entrega em `outputs/testes-por-modulo/TESTE_SISTEMA_SMARTDESK_27112026 organizado.xlsx`. Os 77 cenários foram agrupados por acesso/sessão, cadastro/contas, máquinas, agente/diagnósticos, chamados, chat, offline/sincronização, dashboard, relatórios e interface/desempenho. IDs originais preservados para manter as referências das evidências. Conteúdo, estilos e alturas acompanham cada cenário. As 14 imagens e todas as demais partes do arquivo permanecem idênticas ao original. Fórmulas compartilhadas de ID foram expandidas e suas referências ajustadas à movimentação, conservando os valores.
+
+Validação estrutural por comparação dos arquivos internos, conteúdo e estilos por cenário, quantidade de imagens e cálculo independente dos IDs. Não houve execução de testes do sistema nem conferência visual no Excel. Ver [[Registro-de-Alteracoes]].
+
+## 2026-11-26 — Correções do teste alfa
+
+Foram executados 13 testes direcionados do frontend, 3 do agente e 30 do backend, todos aprovados. Em seguida, as suítes completas concluíram com 30 testes de frontend, 44 do agente e 76 do backend aprovados. A cobertura nova confirma que campos com apenas espaços são bloqueados no painel, no agente e na API; que o logout remove sessão, substitui o histórico e protege as páginas restauradas; e que dados inválidos de sessão são descartados.
+
+Os testes são automatizados com Node.js nativo e pytest, usando DOM, armazenamento e banco simulados. A primeira execução total no ambiente restrito falhou apenas ao criar arquivos temporários; repetição no ambiente normal do Windows passou integralmente. Eles não substituem a conferência manual do botão Voltar em navegadores reais nem a publicação da versão corrigida. O relatório alfa também registrou diversas melhorias e solicitações de funcionalidade; elas não foram classificadas como defeitos corrigidos nesta rodada. Detalhes em [[Registro-de-Alteracoes]].
+
+Em 2026-11-26, a implementação dos diagnósticos foi executada diretamente no Windows normal, sem alterações persistentes: informações do sistema, conexão TCP, latência, firewall, espaço em disco, unidades removíveis, consulta de impressoras, autoteste rápido e autoteste completo retornaram sucesso. A primeira tentativa no ambiente isolado não acessou CIM nem a rede externa, mas a repetição fora dele confirmou o comportamento. Não foram executados reparos, reinicializações, limpeza de filas, impressão física, redefinição de rede ou exclusão de arquivos.

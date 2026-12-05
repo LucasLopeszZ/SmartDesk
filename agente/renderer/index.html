@@ -56,6 +56,11 @@ body { background: #d9d9d9; }
 .chat-mensagem { background: white; margin-bottom: 10px; padding: 8px; border-radius: 8px; font-size: 12px; color: #333; }
 .chat-form { display: flex; border-top: 1px solid #d0d7e2; }
 .chat-form input { flex: 1; border: none; padding: 14px; }
+.chat-form input { min-width: 0; }
+#chat-status { padding: 8px 12px; font-size: 12px; overflow-wrap: anywhere; }
+#chat-contatos { margin: 8px 12px; padding: 6px; }
+.chat-flutuante label { margin: 6px 12px 0; font-size: 12px; }
+.chat-mensagem { overflow-wrap: anywhere; }
 .chat-form button { background: #0f4aa3; color: white; border: none; padding: 14px 16px; cursor: pointer; }
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -101,15 +106,18 @@ body { background: #d9d9d9; }
     <button id="chat-fechar">×</button>
   </div>
   <div class="chat-mensagens" id="chat-mensagens">
-    <div class="chat-mensagem">Olá! Como posso ajudar?</div>
   </div>
+  <label for="chat-contatos">Conversar com</label>
+  <select id="chat-contatos"><option value="">Selecione um contato</option></select>
   <form class="chat-form" id="chat-form">
-    <input id="chat-input" autocomplete="off" placeholder="Digite sua mensagem...">
-    <button type="submit">Enviar</button>
+    <input id="chat-input" autocomplete="off" placeholder="Digite sua mensagem..." maxlength="4000">
+    <button id="chat-enviar" type="submit">Enviar</button>
   </form>
+  <p id="chat-status" role="status" aria-live="polite"></p>
 </div>
 
 <script src="app.js"></script>
+<script src="chat.js"></script>
 <script src="offline.js"></script>
 <script src="visual.js"></script>
 </body>

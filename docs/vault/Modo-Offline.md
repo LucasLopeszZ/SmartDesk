@@ -24,7 +24,7 @@ Sair remove a sessão salva, mas mantém os registros. Outra conta não vê nem 
 - Histórico local de sucessos, falhas, chamados e estado de envio.
 - Recuperação dos registros após reiniciar o aplicativo.
 
-Chat, consultas ao servidor e painel técnico continuam online. O botão **Painel e chat online** abre o servidor no navegador, onde é necessário fazer login. O agente usa agora seu renderer local para ambos os perfis; a gestão do técnico está no portal. O histórico local não baixa registros feitos em outros computadores.
+Chat, consultas ao servidor e painel técnico continuam online. **SUPORTE ONLINE** abre o chat no próprio agente, com seleção de contato e atualização periódica do histórico enquanto aberto. O token permanece no processo principal. O agente usa seu renderer local para ambos os perfis; a gestão do técnico está no portal. O histórico local de reparos não baixa registros feitos em outros computadores.
 
 ## Persistência e segurança
 
@@ -49,3 +49,9 @@ A tabela adicional é criada pelo create_all usado pelo projeto ao iniciar o bac
 Testes automatizados simulam rede indisponível, resposta perdida, reinício, expiração, troca de conta, arquivo corrompido, falha de armazenamento e reenvio. Os testes de armazenamento substituem a criptografia do sistema; não comprovam DPAPI em um aplicativo instalado. Nenhum reparo real foi executado durante os testes. Validar manualmente login online, reinício offline e retorno da conexão no Windows antes de distribuir o instalador.
 
 Fonte técnica: [Electron safeStorage](https://www.electronjs.org/docs/latest/api/safe-storage).
+
+## Revisão de 2026-11-05
+
+O botão **Continuar com a conta salva** estava ausente do HTML, apesar de existir no código. Foi restaurado com explicação das condições de uso e tratamento de erros. O primeiro acesso exige internet; sair remove o acesso salvo, preservando a fila. Não foi implementado login por senha sem servidor nem acesso offline ao painel web.
+
+Validação manual em perfil Electron separado: login online, fechamento do aplicativo, desligamento do servidor local de teste, reabertura e entrada pela conta salva. Nenhum reparo real foi executado. Ver [[Testes-e-Validacao]].

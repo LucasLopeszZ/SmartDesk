@@ -4,6 +4,15 @@ tags: [smartdesk, historico, alteracoes]
 
 # Registro de Alterações
 
+## 2026-12-05 — Integração segura das alterações locais
+
+- Motivo: reunir as alterações locais e o histórico da branch teste com a main atual, antes da organização das branches.
+- Arquivos: agente desktop, backend de autenticação e testes, frontend de login, chat e contas, testes associados e notas temáticas do cofre; lista completa no commit de integração.
+- Comportamento: incorpora chat e acesso offline no agente, validações de login, indicação dos vínculos que bloqueiam exclusão e ícone SmartDesk no executável. PDFs marcados como removidos localmente foram preservados na integração.
+- Validação executada: 30 testes de frontend, 58 do agente e 94 do backend aprovados na cópia isolada. Backend: 174 avisos de depreciação. A primeira execução restrita não completou sem erro de preparação; a repetição com acesso apropriado passou. `git diff --check` sem erros.
+- Pendências: validar manualmente os fluxos publicados e o instalador em Windows; planilhas locais não foram incluídas nesta integração. Publicação e exclusão de branches ainda não realizadas no momento deste registro. Ver [[Testes-e-Validacao]].
+
+
 ## 2026-10-31 — Consolidação dos testes na main
 
 - Motivo: integrar as suítes das outras branches somente após validar a combinação completa, sem apagar testes existentes nem incluir alterações locais não relacionadas.
@@ -11,6 +20,41 @@ tags: [smartdesk, historico, alteracoes]
 - Integração: base `3892258`; fontes `teste` (`a9645e7`) e `Teste-Natan` (`131f1ad`). Incorporados apenas os arquivos necessários aos testes. As remoções da segunda branch não foram aplicadas; as duas versões dos testes de modelos e offline continuam ativas.
 - Validação executada antes da publicação: 17 testes do frontend, 70 do backend e 52 do agente aprovados, incluindo PowerShell. Primeira execução do backend bloqueada no preparo de um diretório temporário em um caso; repetição completa com acesso apropriado passou. Comandos e limites em [[Testes-e-Validacao]].
 - Pendências: avisos de depreciação do backend não tratados nesta entrega de testes. Nenhum teste em produção ou deploy manual realizado.
+
+## 2026-11-26 — Correções das falhas classificadas no teste alfa
+
+- Motivo: o relatório `TESTE_ALFA_PROJXXX_DDMMAAAA.pdf` classificou quatro falhas: ausência de acesso offline, chat sem envio, campos de login aceitando apenas espaços e retorno a tela protegida pelo botão Voltar após logout.
+- Implementado: mantido o botão de conta salva no agente e a integração de chat entregue na revisão anterior; acrescentada rejeição de campos com apenas espaços no painel, agente e API. O logout agora usa substituição de histórico, a sessão inválida é descartada e as páginas de técnico e usuário conferem a sessão ao serem restauradas pelo navegador.
+- Arquivos afetados nesta revisão: `frontend/shared/api.js`, `frontend/login.js`, `frontend/tecnico/index.html`, `frontend/tecnico/app.js`, `frontend/usuario/index.html`, `frontend/usuario/app.js`, `agente/renderer/login.js`, `backend/app/auth/routes.py`, `frontend/tests/login.test.js`, `frontend/tests/logout.test.js`, `agente/tests/login.test.js`, `backend/tests/test_api.py` e as notas [[Frontend]], [[Agente-Desktop]] e [[Testes-e-Validacao]].
+- Mudança de comportamento: preenchimentos vazios ou só com espaços recebem orientação clara e não são enviados ao servidor. Após sair, Voltar não deve reabrir conteúdo protegido. Uma sessão corrompida deixa de derrubar a página e passa a ser apagada.
+- Validação efetivamente executada: 13 testes de frontend, 3 do agente e 30 do backend aprovados nos casos direcionados. As suítes completas também passaram: 30 frontend, 44 agente e 76 backend. A primeira tentativa completa no ambiente restrito não criou arquivos temporários, mas a repetição no ambiente normal do Windows concluiu sem falhas. Permanecem 157 avisos preexistentes do SQLAlchemy sobre APIs obsoletas. Em computador Windows normal, diagnósticos de sistema, rede, latência, firewall, disco, unidades externas, impressoras e ambos os autotestes retornaram sucesso. Não foram executados reparos ou comandos destrutivos.
+- Pendências: não foram publicados backend, frontend ou instalador; a validação visual manual em navegador/Electron e a confirmação do chat em ambiente publicado continuam necessárias. As demais anotações do teste alfa são melhorias, requisitos a confirmar ou cenários sem falha comprovada nesta rodada.
+
+## 2026-11-01 — Exclusão de contas no painel técnico
+
+- Motivo: permitir ao técnico remover contas pela página Cadastro.
+- Implementado: coluna Ações e botão Excluir com confirmação, bloqueio de cliques repetidos, mensagens de erro e atualização da lista. Backend autoriza somente técnicos, impede autoexclusão e preserva contas com chamados, procedimentos, mensagens ou recibos offline. Exclusão sem histórico remove a conta permanentemente.
+- Segurança: transação com tratamento de integridade; bloqueio de técnicos no PostgreSQL para exclusões concorrentes; nova tabela `contas_excluidas` e identificação da criação da conta nos tokens impedem que sessões antigas acessem IDs reutilizados. A verificação é compartilhada pelo HTTP e pelo chat; tabela criada automaticamente na inicialização.
+- Arquivos: `backend/app/auth/routes.py`, `backend/app/models.py`, `backend/app/__init__.py`, `backend/app/chat/socket_events.py`, `frontend/tecnico/app.js`, `frontend/tecnico/index.html`, `frontend/shared/style.css`, `backend/tests/test_exclusao_contas.py`, `frontend/tests/contas.test.js` e notas [[Frontend]], [[Perfis-de-Acesso]], [[Testes-e-Validacao]].
+- Validação executada: `npm.cmd run test:frontend` — 22 aprovados; `.venv/Scripts/python.exe -B -m pytest -q` — 63 aprovados, incluindo 11 casos novos de backend. Cinco casos novos de frontend. Primeira execução completa encontrou erro de permissão na pasta temporária de um teste de backup; repetição com acesso autorizado passou integralmente. Permanecem 126 avisos de APIs obsoletas (datetime.utcnow/Query.get). Links temáticos e diff do código verificados.
+- Limites e pendências: testes desta cópia local no ramo `teste`, com SQLite em memória e DOM simulado. Sem validação visual, concorrência real em PostgreSQL, deploy no Render, commit ou push nesta entrega. Nenhuma conta real foi excluída. Testes do agente não repetidos porque seu código não foi alterado. Alterações locais anteriores preservadas.
+
+## 2026-10-30 — Branch de desenvolvimento e verificação de proteção da main
+
+- Motivo: preparar um ramo para futuras atualizações e impedir alterações diretas na main.
+- Implementado: referências remotas atualizadas; branch `codex/desenvolvimento` criada a partir de `origin/main` e enviada ao GitHub. Checkout local mantido em `teste` para preservar as alterações de trabalho existentes.
+- Verificação: API confirmou acesso administrativo, repositório privado e main como branch padrão. Consulta da proteção retornou HTTP 403 com exigência de GitHub Pro ou repositório público.
+- Pendência: a main **não está protegida**. Não foi alterada a visibilidade nem contratado plano. A proteção desejada é exigir pull request, uma aprovação, resolução de conversas e impedir force-push/exclusão, incluindo administradores, quando o recurso estiver disponível.
+- Arquivo afetado: este registro. Nenhuma alteração no código e nenhum teste da aplicação necessário nesta operação de Git.
+
+## 2026-10-30 — Publicação do instalador Windows no GitHub Releases
+
+- Motivo: disponibilizar o executável para download, mantendo os artefatos grandes de `agente/out/` fora dos commits.
+- Ações: novo `npm.cmd run make` executado na pasta `agente`; instalador anterior de setembro substituído por um pacote gerado em 2026-10-30. Release `v1.0.0` criada e publicada no commit `a9645e76bf32461cc9f0a387803d65239691941a` do ramo `teste`.
+- Resultado: [Release SmartDesk 1.0.0](https://github.com/LucasLopeszZ/SmartDesk/releases/tag/v1.0.0), asset `SmartDesk-1.0.0-Setup.exe`, 153.293.824 bytes. Upload inicialmente em rascunho; publicação após validação.
+- Validação executada: Electron Forge concluiu make com sucesso; API confirmou release pública (`draft: false`), asset uploaded, tamanho correspondente e SHA-256 remoto igual ao local: `0cb25479c5703ec8ee41eb582a553a90b727b17ce6cc1aa949c36acc81c79905`.
+- Arquivos documentais: [[Agente-Desktop]] e este registro. Instalador permanece ignorado pelo Git. Demais alterações locais preexistentes foram preservadas.
+- Pendências: instalação e abertura em outra máquina ainda não validadas nesta publicação. Sem deploy do painel web; notas desta etapa ainda não commitadas.
 
 ## 2026-10-19 — Integração dos testes no ramo teste
 
@@ -674,3 +718,73 @@ Conferência do índice: .gitattributes acrescentado para tratar PDFs como biná
 - Pendência: publicação no Render e teste entre agente e painel online.
 
 - Validação complementar: suíte completa do backend com 90 testes aprovados e 164 avisos de depreciação.
+
+## 2026-10-19 - Plano acadêmico de manutenção da Comercial Alpha
+
+- Motivo: elaborar a atividade AS_MS_01 fornecida em DOCX, com linguagem adequada à graduação em ADS.
+- Arquivos afetados: `output/docx/Plano_de_Manutencao_Comercial_Alpha.docx`, [[Plano-de-Manutencao-Comercial-Alpha]], [[Índice]] e este registro.
+- Implementado: documento com procedimentos, falhas críticas, recursos, indicadores e relatórios, além de continuidade e cronograma. Sem mudança de comportamento no SmartDesk ou execução de manutenção na Comercial Alpha.
+- Validação executada: leitura integral do enunciado; abertura do DOCX e verificação das cinco áreas solicitadas e de quatro tabelas; links acrescentados ao cofre conferidos. Renderização tentada, sem êxito por falta do LibreOffice; Word indisponível. Inspeção visual não realizada. Testes da aplicação não repetidos, por se tratar apenas de documentação.
+- Pendências: preencher identificação e conferir paginação em editor compatível; metas e infraestrutura ainda dependem de validação para uso real. Sem commit, push ou deploy.
+
+## 2026-10-19 - Identificação do trabalho da Comercial Alpha
+
+- Motivo: atender ao comentário de revisão do documento acadêmico.
+- Arquivos afetados: `output/docx/Plano_de_Manutencao_Comercial_Alpha.docx`, [[Plano-de-Manutencao-Comercial-Alpha]] e este registro.
+- Alteração implementada: preenchimento dos campos de aluno, docente, turma e turno; remoção do campo de data de entrega. Dados pessoais omitidos deste cofre. Sem alteração no comportamento da aplicação.
+- Validação executada: reabertura do DOCX, comparação dos parágrafos confirmando uma única alteração, conferência dos valores solicitados, ausência do campo de data e preservação das quatro tabelas. Links da nota temática verificados. Testes da aplicação não executados por se tratar apenas de documentação.
+- Pendências: inspeção visual da paginação em editor compatível; renderizador indisponível conforme diagnóstico da entrega anterior. Sem commit, push ou deploy.
+
+## 2026-10-25 - Guia de estudos das disciplinas de ADS
+
+- Data local: 25/10/2026, America/Sao_Paulo.
+- Motivo: solicitação de PDF para estudo dos assuntos das 14 disciplinas resumidas na conversa.
+- Arquivos afetados: `docs/vault/Guia-de-Estudos-ADS.md` (fonte editorial única), `output/pdf/Guia-de-Estudos-ADS.pdf` (exportação), [[Índice]] e este registro.
+- Implementado: guia com conceitos, exemplos didáticos, 14 fixações, 8 questões integradoras, gabarito comentado, oficina de CRUD e roteiro de revisão; PDF com 23 páginas e sumário navegável. Nenhuma mudança de comportamento da aplicação.
+- Validação executada: extração textual das 23 páginas; presença dos 14 capítulos e das 22 questões; conferência da paginação e dos destinos do sumário; renderização e inspeção visual das 23 páginas em folhas de contato, sem cortes ou sobreposições observados; links da nova nota e inclusão no índice verificados.
+- Não executado: exemplos de código nos projetos, testes da aplicação, publicação de código ou deploy. Entrega apenas documental.
+- Pendências: confrontar o escopo geral com a ementa e critérios do docente, se fornecidos. Exemplos não comprovam o estado atual dos projetos. Ver [[Guia-de-Estudos-ADS]].
+
+## 2026-10-25 - Aprofundamento em métodos e algoritmos de ordenação
+
+- Data local: 25/10/2026, America/Sao_Paulo.
+- Motivo: solicitação de PDF detalhado sobre Scrum, Kanban e outros modelos, além de Bubble Sort, Merge Sort e outros algoritmos.
+- Arquivos afetados: `docs/vault/Guia-Metodos-e-Ordenacao.md` (fonte editorial única), `output/pdf/Metodos-e-Algoritmos-de-Ordenacao.pdf`, [[Guia-de-Estudos-ADS]] (link de aprofundamento), [[Índice]] e este registro.
+- Implementado: PDF com 39 páginas, 36 capítulos, sumário navegável, modelos de desenvolvimento, Scrum, Kanban, métricas, XP, Lean, DevOps, oito algoritmos de ordenação, rastreamentos, diagrama de Merge Sort, tabelas de custos, 20 questões comentadas e referências em Python. Fontes oficiais e técnicas consultadas; 31 links bibliográficos incorporados. Não houve alteração de comportamento da aplicação.
+- Validação executada: extração de texto, contagem de 39 páginas, conferência dos 36 destinos do sumário e presença dos 31 links externos; links internos da nova nota conferidos. Renderização de todas as páginas e inspeção visual em folhas de contato, com inspeção ampliada do diagrama, tabela de complexidade e código de Merge Sort; sem cortes ou sobreposições observados.
+- Exemplos executados: seis blocos Python extraídos da nota; Bubble e Merge avaliados em 207 entradas cada (414 verificações), incluindo vazios, duplicatas, negativos e entradas pseudoaleatórias com semente fixa; dois testes de estabilidade e quatro verificações de rastreamento (Bubble em duas entradas, partição de Quick e passagens de Radix). Todos passaram. Cálculos e gabaritos revisados.
+- Não executado: testes da aplicação SmartDesk, benchmark de desempenho, implementação completa dos demais algoritmos, commit, push ou deploy. Os testes acima são apenas dos exemplos didáticos.
+- Pendências: confrontar conteúdo com a ementa e critérios específicos do docente, se fornecidos. Modelos e contagens dependem das hipóteses declaradas. Ver [[Guia-Metodos-e-Ordenacao]].
+
+
+## 2026-11-01 — Restabelecimento do painel local
+
+- Motivo: usuário informou `Failed to fetch` no login local; conexão a `127.0.0.1:3000` era recusada porque o servidor estava parado.
+- Ação executada: iniciado `backend/run.py` pelo Python da `.venv`. Primeira execução ficou inacessível por restrição de rede; encerrada e reiniciada com acesso autorizado. Inicialização aplica `db.create_all()`, incluindo a tabela auxiliar da exclusão de contas.
+- Validação: GET `/health` e `/login.html` retornaram HTTP 200 em `http://127.0.0.1:3000`. Login com credenciais reais não executado. Nenhuma senha alterada ou conta excluída; nenhuma mudança no código nesta correção operacional.
+- Orientação: acessar o painel pela URL servida pelo backend; manter o servidor em execução durante o uso local. Ver [[Frontend]]. Sem publicação no Render.
+
+## 2026-11-02 — Restaurado o ícone do SmartDesk no agente Windows
+
+- Motivo: a execução do agente exibia um ícone diferente da identidade do SmartDesk.
+- Arquivos: `agente/forge.config.js` configura o ícone do executável e do Setup; `agente/main.js` define o ícone da janela. Ambos usam o arquivo existente `agente/logo.ico`. Guia em [[Agente-Desktop]].
+- Validação: Forge concluiu `npm.cmd run make` para Windows x64. O recurso de ícone no executável corresponde byte a byte à imagem do ICO original. A imagem também foi localizada no Setup e o ICO foi conferido dentro do pacote ASAR.
+- Pendências: aparência no atalho de uma instalação existente e instalação do novo Setup não verificadas. Entrega local, sem publicação.
+
+## 2026-11-02 — Publicação manual da exclusão de contas
+
+Motivo: ativar no painel online a versão já testada, pois o envio à main não iniciou o deploy automático. Serviço SmartDesk atualizado para `f50bbf4`. Estado Live confirmado, com saúde, HTML, JavaScript e método DELETE conferidos no endereço público. Operação de deploy sem edição do código. Notas afetadas: este registro e [[Hospedagem-Render]]. Fluxo autenticado de exclusão em produção não exercitado.
+
+## 2026-11-04 — Organização dos testes manuais por módulo
+
+Motivo: pedido para alterar apenas a posição dos testes da planilha fornecida. Arquivos afetados: entrega `outputs/testes-por-modulo/TESTE_SISTEMA_SMARTDESK_27112026 organizado.xlsx`, [[Testes-e-Validacao]] e este registro. Comportamento da aplicação inalterado. Foram reorganizados 77 cenários, mantendo IDs, textos, status, estilos, alturas e 14 imagens. Apenas o XML da aba Cenários difere do original, com referências dos IDs ajustadas para preservar os números. Validação efetiva: comparação integral das demais partes do XLSX, conteúdo/estilos por cenário, IDs recalculados independentemente e integridade ZIP/XML. A ferramenta de planilhas não ficou disponível na execução; usada edição pontual do XML para preservar os recursos originais. Pendência: inspeção visual no Excel não realizada. Nenhum teste do sistema foi reexecutado.
+
+## 2026-11-05 — Correções de chat, exclusão e entrada offline
+
+- Motivo: relato de mensagens sem envio, exclusão recusada sem chamados aparentes e falha de acesso offline.
+- Arquivos do agente: `main.js`, `preload.js`, `src/apiClient.js`, `renderer/app.js`, `renderer/chat.js`, `renderer/index.html`, `renderer/login.html`, `renderer/login.js`, `tests/chat.test.js` e `tests/login.test.js`.
+- Arquivos do servidor: `backend/app/__init__.py`, `auth/routes.py`, `chat/routes.py`, `chat/socket_events.py` e `backend/tests/test_chat_http.py`. Frontend: `shared/chat.js`, `shared/style.css`, `tecnico/app.js`, `tecnico/index.html` e `tests/chat.test.js`.
+- Comportamento: chat do agente envia/consulta por HTTP via IPC específico, interoperando com Socket.IO do painel. Contatos respeitam perfil; reconexão, rascunhos e falhas recebem tratamento. Botão de conta salva restaurado. Exclusão mantém histórico e informa tipos e quantidades dos vínculos. JWT de conta inválida retorna 401. Sem alteração de esquema nesta entrega.
+- Validação: 144 testes aprovados (75 backend, 26 frontend, 43 agente), com repetição isolada de uma fixture bloqueada pelo ambiente. Mensagens nos dois sentidos e reabertura offline verificadas manualmente com banco em memória e perfil Electron separado. Evidência local em `tmp/revisao-chat/chat-validado.png`. Sem exclusão de dados reais ou execução de reparos reais.
+- Documentação: [[Chat-Tempo-Real]], [[Modo-Offline]], [[Perfis-de-Acesso]], [[Testes-e-Validacao]], [[Frontend]] e [[Agente-Desktop]].
+- Pendências: causa específica do bloqueio da conta online não auditada; publicar backend/frontend e gerar/distribuir novo instalador. Histórico do chat segue sem paginação. Não houve commit, push ou deploy. Alterações anteriores da área de trabalho foram preservadas.

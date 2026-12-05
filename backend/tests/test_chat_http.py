@@ -48,3 +48,26 @@ def test_chat_contatos_e_historico_respeitam_perfil(client, usuarios, tokens):
     assert client.get('/api/chat/contatos').status_code == 401
 
 
+def test_conta_sem_chamados_mas_com_diagnostico_informa_vinculo_exato(client, usuarios, tokens):
+    uid = usuarios['usuario'].id
+    db.session.add(Procedimento(usuario_id=uid, tipo='info-sistema'))
+    db.session.commit()
+    resposta = client.delete(f'/api/auth/usuarios/{uid}', headers=auth(tokens['tecnico']))
+    assert resposta.status_code == 409
+    assert resposta.json['vinculos'] == {'chamados': 0, 'procedimentos': 1, 'mensagens': 0, 'sincronizacoes': 0}
+    assert '1 diagnóstico(s)' in resposta.json['erro']
+
+
+def test_historico_de_outra_conta_nao_bloqueia_exclusao(client, usuarios, tokens):
+    db.session.add(Procedimento(usuario_id=usuarios['tecnico'].id, tipo='info-sistema'))
+    db.session.commit()
+    assert client.delete(f"/api/auth/usuarios/{usuarios['usuario'].id}", headers=auth(tokens['tecnico'])).status_code == 200
+    assert Procedimento.query.count() == 1
+
+
+def test_conta_excluida_recebe_401_e_nao_envia_chat(client, usuarios, tokens):
+    assert client.delete(f"/api/auth/usuarios/{usuarios['usuario'].id}", headers=auth(tokens['tecnico'])).status_code == 200
+    resposta = client.post('/api/chat/mensagens', headers=auth(tokens['usuario']), json={
+        'destinatario_id': usuarios['tecnico'].id, 'texto': 'teste'})
+    assert resposta.status_code == 401
+    assert Mensagem.query.count() == 0

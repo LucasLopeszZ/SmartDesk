@@ -1,6 +1,13 @@
 // ---- proteção de rota ----
-if (!Sessao.estaLogado()) window.location.href = '../login.html'
-const usuarioLogado = Sessao.usuario()
+function protegerPagina() {
+  if (Sessao.estaLogado()) return true
+  Sessao.irParaLogin()
+  return false
+}
+protegerPagina()
+// pageshow ocorre também ao voltar pelo histórico do navegador.
+window.addEventListener?.('pageshow', protegerPagina)
+const usuarioLogado = Sessao.usuario() || { nome: '' }
 document.getElementById('nome-usuario').textContent = usuarioLogado.nome
 
 // ============================================================

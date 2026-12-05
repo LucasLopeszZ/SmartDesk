@@ -54,3 +54,23 @@ A nova imagem fornecida substitui a logo anterior no frontend e no Electron. Con
 ## Exclusão de contas
 
 No painel técnico, abra **Cadastro**, localize nome e e-mail e use **Excluir** na linha desejada. Cancelar preserva a conta. Ao confirmar, a lista é atualizada após a resposta do servidor. A própria linha mostra **Sua conta**. Consulte [[Perfis-de-Acesso]] para os bloqueios.
+
+## 2026-11-01 — Exclusão de contas
+
+Na página Cadastro do painel técnico, a coluna Ações oferece Excluir para outras contas. A própria conta aparece como “Sua conta”. A confirmação identifica nome e e-mail e explica que a exclusão é permanente. Durante a solicitação, o botão fica desabilitado para impedir envios repetidos. Após sucesso, a lista é consultada novamente; erros da API são exibidos e permitem nova tentativa. Uma falha de atualização da lista após a exclusão é informada separadamente.
+
+As regras e a preservação do histórico estão em [[Perfis-de-Acesso]]. Implementação em `frontend/tecnico/app.js`, `frontend/tecnico/index.html` e estilo específico em `frontend/shared/style.css`. Testes em `frontend/tests/contas.test.js`. Publicação no Render e inspeção visual no navegador ainda não executadas nesta entrega.
+
+## Acesso local
+
+Inicie o backend a partir da raiz do projeto com `.\.venv\Scripts\python.exe -B backend/run.py` e abra `http://127.0.0.1:3000/login.html`. Mantenha o processo em execução durante o uso. O HTML deve ser servido pelo backend, para que `/api` aponte para o mesmo servidor. Em 2026-11-01, a falta do servidor foi identificada durante o diagnóstico de `Failed to fetch`; após iniciá-lo, `/health` e `/login.html` retornaram 200. Autenticação com a senha real do usuário não foi testada.
+
+## Revisão de 2026-11-05
+
+Chat com seleção de contatos, reconexão e histórico recuperado; exclusão mostra os vínculos que impedem a operação de forma persistente. Detalhes em [[Chat-Tempo-Real]] e [[Perfis-de-Acesso]]. Validação em [[Testes-e-Validacao]]. Alterações locais, ainda não publicadas.
+
+## 2026-11-26 — Validação de acesso e saída segura
+
+O login web agora recusa e-mail ou senha preenchidos apenas com espaços antes de acionar a API; o servidor aplica a mesma regra. Ao sair, a sessão é apagada e a tela de login substitui a página protegida no histórico. As áreas de técnico e usuário também verificam a sessão quando o navegador restaura uma página pelo botão Voltar. Assim, uma tela anterior não deve voltar a exibir conteúdo protegido depois do logout.
+
+Sessões armazenadas de forma corrompida são descartadas. A validação foi automatizada para os fluxos de login, sessão expirada, saída e restauração pelo histórico. Consulte [[Testes-e-Validacao]] e [[Registro-de-Alteracoes]]. Publicação e conferência visual no painel online continuam pendentes.

@@ -13,6 +13,8 @@ body { background: #d9d9d9; }
 .login-box button { width: 100%; padding: 12px; background: #0f4aa3; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 15px; }
 .login-box button:hover { background: #0c3d85; }
 .erro { color: #e21b3c; margin-top: 10px; font-size: 14px; }
+#continuar-offline { margin-top: 12px; }
+#continuar-offline + p { margin-top: 10px; font-size: 13px; line-height: 1.5; }
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="visual.css">
@@ -27,6 +29,7 @@ body { background: #d9d9d9; }
             <input id="senha" type="password" placeholder="Senha" required>
             <button type="submit">Entrar</button>
         </form>
+        <button id="continuar-offline" type="button">Continuar com a conta salva</button>
         <p id="status-login" role="status"></p>
         <p id="mensagem-erro" class="erro" role="alert"></p>
     </div>

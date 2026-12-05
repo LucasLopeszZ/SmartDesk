@@ -4,6 +4,12 @@ tags: [smartdesk, perfis, seguranca]
 
 # Perfis de Acesso
 
+## Revisão de exclusão — 2026-11-05
+
+O bloqueio de exclusão informa as quantidades exatas de chamados, diagnósticos/reparos, mensagens e recibos de sincronização vinculados à conta. A ausência de chamados não significa ausência desses outros vínculos. O painel mantém o motivo visível abaixo da lista, além do aviso temporário. Contas sem vínculos podem ser excluídas; histórico de outra pessoa não impede a operação. Não foi removida a proteção do histórico nem implementada desativação nesta entrega.
+
+Tokens de contas excluídas ou incompatíveis retornam HTTP 401, permitindo que o frontend encerre a sessão. O vínculo específico da conta relatada pelo usuário no ambiente online não foi inspecionado. Ver [[Testes-e-Validacao]].
+
 Ver também: [[Backend-Python]] · [[Frontend]] · [[Chat-Tempo-Real]] · [[Seguranca]]
 
 Há dois papéis: usuario e tecnico. Não existe cadastro público; somente técnico cria contas em `/api/auth/usuarios`.
@@ -31,3 +37,13 @@ Regras de senha, validade e limites de login estão em [[Backend-Python]]. Logou
 ## Proteções na exclusão
 
 A rota DELETE em `/api/auth/usuarios/<id>` exige perfil técnico. A própria conta é protegida. Contas com chamados, procedimentos, mensagens enviadas ou recebidas ou recibos de sincronização são preservadas. Contas sem vínculos podem ser removidas definitivamente. A tabela auxiliar `contas_excluidas`, criada na inicialização, e a identificação de criação da conta no token impedem acesso HTTP ou via chat com tokens antigos quando o SQLite reutiliza um ID. O login após exclusão é recusado. Ver [[Frontend]].
+
+## Exclusão de contas (2026-11-01)
+
+`DELETE /api/auth/usuarios/<id>` é restrito a técnicos. Permite excluir outra conta de usuário ou técnico sem histórico. A própria conta é protegida. Contas com chamados, procedimentos, mensagens enviadas ou recebidas ou recibos de sincronização são bloqueadas com HTTP 409; nenhum desses registros é apagado. Conta inexistente retorna 404. A operação não implementa desativação nem exclusão de histórico.
+
+No PostgreSQL, o backend bloqueia as linhas dos técnicos durante a transação e revalida a presença do solicitante, para evitar exclusões simultâneas que deixem o painel sem técnico. Falhas de integridade revertem a transação. Concorrência real em PostgreSQL ainda precisa de validação.
+
+A tabela adicional `contas_excluidas` guarda apenas IDs excluídos, sem nome, e-mail ou senha. É criada por `db.create_all()` na inicialização, sem alterar colunas existentes. Novos tokens incluem a data de criação da conta; a autenticação HTTP e do chat compara esse identificador. Tokens legados sem esse campo continuam válidos para contas que nunca tiveram seu ID excluído. Isso impede que a reutilização de IDs pelo SQLite conceda acesso com um token antigo. Não remover os marcadores da tabela como limpeza rotineira.
+
+Uma conta excluída não consegue fazer login; sessões anteriores são recusadas nas próximas operações protegidas, no envio e na entrega de mensagens. A interface de uma sessão ociosa não é fechada instantaneamente. Ver [[Frontend]] e [[Testes-e-Validacao]].

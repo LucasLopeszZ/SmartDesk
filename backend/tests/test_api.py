@@ -36,6 +36,16 @@ def test_login_rejects_invalid_password(client, usuarios):
     assert resposta.get_json()['erro'] == 'E-mail ou senha inválidos'
 
 
+def test_login_rejects_fields_containing_only_spaces(client, usuarios):
+    for payload in (
+        {'email': '   ', 'senha': 'senha-tecnico'},
+        {'email': 'ana@example.com', 'senha': '   '},
+    ):
+        resposta = client.post('/api/auth/login', json=payload)
+        assert resposta.status_code == 400
+        assert resposta.get_json()['erro'] == 'Preencha e-mail e senha.'
+
+
 def test_protected_route_requires_token(client):
     resposta = client.get('/api/chamados')
 

@@ -4,7 +4,7 @@ const vm = require('node:vm')
 const fs = require('node:fs')
 const path = require('node:path')
 
-function setup() {
+function setup(overrides = {}) {
   const nodes = {}, events = {}, calls = [], timers = new Map()
   let timerId = 0
   function node() { return { value: '', textContent: '', innerHTML: '', children: [], events: {},
@@ -16,11 +16,11 @@ function setup() {
   const context = { document: { getElementById: id => nodes[id] || null, createElement: node,
     body: { appendChild: n => { nodes[n.id] = n } } },
     Sessao: { usuario: () => ({ id: 1 }), token: () => 'token' }, io: () => socket, api: async () => [],
-    setTimeout(fn) { timers.set(++timerId, fn); return timerId }, clearTimeout: id => timers.delete(id) }
+    setTimeout(fn) { timers.set(++timerId, fn); return timerId }, clearTimeout: id => timers.delete(id), ...overrides }
   vm.createContext(context)
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../shared/chat.js'), 'utf8'), context)
   context.iniciarChat({ destinatarioId: 2, destinatarioNome: 'Suporte' })
-  events.connect(); events.entrou()
+  if (events.connect) { events.connect(); events.entrou() }
   function submit(text) { nodes['chat-input'].value = text; nodes['chat-form'].events.submit({ preventDefault() {} }) }
   return { nodes, events, calls, socket, context, submit, timers,
     ack: result => calls.findLast(c => c[0] === 'mensagem')[2](result) }
@@ -32,6 +32,45 @@ test('texto so e apagado apos confirmacao de persistencia', () => {
   a.ack({ ok: true, mensagem: { id: 10, remetente_id: 1, destinatario_id: 2, texto: 'ajuda' } })
   assert.equal(a.nodes['chat-input'].value, '')
   assert.equal(a.nodes['chat-enviar'].disabled, false)
+})
+
+test('reconexão carrega mensagens perdidas durante a queda', async () => {
+  const a = setup()
+  let calls = 0
+  a.context.api = async () => { calls++; return [{ id: 20, remetente_id: 2, destinatario_id: 1, texto: 'resposta' }] }
+  a.events.disconnect(); a.events.connect(); a.events.entrou()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(calls, 1)
+  assert.equal(a.nodes['chat-mensagens'].children.at(-1).textContent, 'resposta')
+})
+
+test('falha no histórico aparece no painel', async () => {
+  const a = setup()
+  a.context.api = async () => { throw new Error('Servidor indisponível') }
+  await a.context.carregarHistoricoChat()
+  assert.match(a.nodes['chat-status'].textContent, /Não foi possível carregar/)
+})
+
+test('chat envia via HTTP quando biblioteca Socket.IO não carregou', async () => {
+  const requests = []
+  const a = setup({ io: undefined, api: async (url, options) => {
+    if (options) { requests.push({url, options}); return { ok: true, mensagem: { id: 1, destinatario_id: 2, remetente_id: 1, texto: 'ajuda' } } }
+    return []
+  } })
+  a.submit('ajuda')
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(requests[0].url, '/chat/mensagens')
+  assert.equal(a.nodes['chat-input'].value, '')
+})
+
+test('troca de contato preserva rascunhos separados', () => {
+  const a = setup()
+  a.nodes['chat-input'].value = 'rascunho A'
+  a.context.iniciarChat({destinatarioId: 3, destinatarioNome: 'Outro'})
+  assert.equal(a.nodes['chat-input'].value, '')
+  a.nodes['chat-input'].value = 'rascunho B'
+  a.context.iniciarChat({destinatarioId: 2, destinatarioNome: 'Suporte'})
+  assert.equal(a.nodes['chat-input'].value, 'rascunho A')
 })
 test('rejeicao e timeout preservam rascunho e exibem aviso', () => {
   const a = setup(); a.submit('ajuda')

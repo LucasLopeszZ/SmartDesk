@@ -23,6 +23,8 @@ def login():
     dados = request.get_json() or {}
     email = dados.get('email', '').strip().lower()
     senha = dados.get('senha', '')
+    if not email or not senha.strip():
+        return jsonify({'erro': 'Preencha e-mail e senha.'}), 400
 
     usuario = Usuario.query.filter_by(email=email).first()
     if not usuario or not usuario.checar_senha(senha):
@@ -91,15 +93,19 @@ def excluir_usuario(usuario_id):
         return jsonify({'erro': 'Não é possível excluir o último técnico.'}), 409
 
     # O histórico pertence ao atendimento e não deve desaparecer com uma conta.
-    possui_historico = (
-        Chamado.query.filter_by(usuario_id=usuario_id).first() is not None
-        or Procedimento.query.filter_by(usuario_id=usuario_id).first() is not None
-        or Mensagem.query.filter(or_(Mensagem.remetente_id == usuario_id,
-                                    Mensagem.destinatario_id == usuario_id)).first() is not None
-        or EventoOffline.query.filter_by(usuario_id=usuario_id).first() is not None
-    )
-    if possui_historico:
-        return jsonify({'erro': 'Esta conta possui histórico de atendimento ou sincronização e não pode ser excluída.'}), 409
+    vinculos = {
+        'chamados': Chamado.query.filter_by(usuario_id=usuario_id).count(),
+        'procedimentos': Procedimento.query.filter_by(usuario_id=usuario_id).count(),
+        'mensagens': Mensagem.query.filter(or_(Mensagem.remetente_id == usuario_id,
+                                              Mensagem.destinatario_id == usuario_id)).count(),
+        'sincronizacoes': EventoOffline.query.filter_by(usuario_id=usuario_id).count(),
+    }
+    if any(vinculos.values()):
+        nomes = {'chamados': 'chamado(s)', 'procedimentos': 'diagnóstico(s) ou reparo(s)',
+                 'mensagens': 'mensagem(ns) de chat', 'sincronizacoes': 'registro(s) de sincronização'}
+        detalhes = ', '.join(f'{n} {nomes[tipo]}' for tipo, n in vinculos.items() if n)
+        return jsonify({'erro': f'Esta conta possui histórico e não pode ser excluída: {detalhes}.',
+                        'vinculos': vinculos}), 409
 
     try:
         if db.session.get(ContaExcluida, usuario_id) is None:

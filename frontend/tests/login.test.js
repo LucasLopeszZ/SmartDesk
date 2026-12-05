@@ -4,13 +4,13 @@ const fs = require('node:fs')
 const vm = require('node:vm')
 
 // Função auxiliar para simular o ambiente do navegador para o script de login
-function carregarLoginContexto(fetchMock) {
+function carregarLoginContexto(fetchMock, valores = {}) {
   const sessionStorage = {}
   const window = { location: { href: '' } }
   const document = {
     getElementById: (id) => {
-      if (id === 'email') return { value: 'teste@smartdesk.com' }
-      if (id === 'senha') return { value: '123456' }
+      if (id === 'email') return { value: valores.email ?? 'teste@smartdesk.com' }
+      if (id === 'senha') return { value: valores.senha ?? '123456' }
       if (id === 'mensagem-erro') return { textContent: '' }
       if (id === 'form-login') return {
         addEventListener: (evento, callback) => {
@@ -58,6 +58,19 @@ test('Unidade: login direciona técnico para a pasta tecnico/index.html', async 
 
   assert.equal(sessionStorage['smartdesk_token'], 'token_tecnico_123')
   assert.equal(window.location.href, 'tecnico/index.html')
+})
+
+test('Unidade: login com campos contendo apenas espaços não envia requisição', async () => {
+  let chamadas = 0
+  const { window, sessionStorage } = carregarLoginContexto(async () => {
+    chamadas++
+    throw new Error('Não deve chamar a API')
+  }, { email: '   ', senha: '   ' })
+
+  await window.__submitCallback({ preventDefault: () => {} })
+
+  assert.equal(chamadas, 0)
+  assert.equal(sessionStorage.smartdesk_token, undefined)
 })
 
 test('Unidade: login direciona usuário comum para a pasta usuario/index.html', async () => {

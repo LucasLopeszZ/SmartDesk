@@ -1,6 +1,13 @@
 // ---- proteção de rota ----
-if (!Sessao.estaLogado()) window.location.href = '../login.html'
-const usuarioLogado = Sessao.usuario()
+function protegerPagina() {
+  if (Sessao.estaLogado()) return true
+  Sessao.irParaLogin()
+  return false
+}
+protegerPagina()
+// pageshow ocorre também ao voltar pelo histórico do navegador.
+window.addEventListener?.('pageshow', protegerPagina)
+const usuarioLogado = Sessao.usuario() || { nome: '' }
 document.getElementById('nome-usuario').textContent = usuarioLogado.nome
 
 let statusAtual = ''
@@ -47,7 +54,7 @@ async function carregarMaquinas() {
 
 function conversarCom(usuarioId, nome) {
   iniciarChat({ destinatarioId: usuarioId, destinatarioNome: nome })
-  toggleChat()
+  abrirChat()
 }
 
 // ---- chamados ----
@@ -189,15 +196,19 @@ async function excluirConta(usuario, button) {
   if (!window.confirm(`Excluir a conta de ${usuario.nome} (${usuario.email})?\n\nEsta ação é permanente. Contas com histórico de atendimento ou sincronização não podem ser excluídas.`)) return
   button.disabled = true
   button.textContent = 'Excluindo…'
+  const statusConta = document.getElementById('contas-status')
+  if (statusConta) statusConta.textContent = 'Excluindo conta...'
   try {
     await api(`/auth/usuarios/${usuario.id}`, { method: 'DELETE' })
   } catch (e) {
     toast('⚠️ ' + e.message)
+    if (statusConta) statusConta.textContent = e.message
     button.disabled = false
     button.textContent = 'Excluir'
     return
   }
   toast('✅ Conta excluída com sucesso.')
+  if (statusConta) statusConta.textContent = 'Conta excluída com sucesso.'
   // A navegação pode ter mudado enquanto a solicitação estava em andamento.
   if (document.getElementById('tabela-usuarios')) {
     try {

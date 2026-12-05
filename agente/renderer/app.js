@@ -179,6 +179,7 @@ function abrirChatFlutuante() {
   const chat = document.getElementById('chat-flutuante')
   if (!chat) return
   chat.classList.add('aberto')
+  if (typeof carregarChatAgente === 'function') carregarChatAgente()
   const input = document.getElementById('chat-input')
   if (input) setTimeout(() => input.focus(), 25)
 }

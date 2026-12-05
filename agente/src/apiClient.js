@@ -1,10 +1,10 @@
 const { API_BASE_URL, sessao } = require('./config')
 async function api(caminho, opcoes = {}) {
-  const { token = sessao.token, ...request } = opcoes
+  const { token = sessao.token, timeoutMs = 90000, ...request } = opcoes
   let resposta
   try {
     resposta = await fetch(API_BASE_URL + caminho, {
-      ...request, signal: AbortSignal.timeout(90000),
+      ...request, signal: AbortSignal.timeout(timeoutMs),
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
       body: request.body ? JSON.stringify(request.body) : undefined
     })
