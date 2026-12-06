@@ -4,6 +4,10 @@ tags: [smartdesk, testes, validacao]
 
 # Testes e Validação
 
+## 2026-12-05 — Exclusão com registros vinculados
+
+Em alteração local, a suíte completa passou com 94 testes de backend e 30 de frontend. Os testes cobrem remoção dos tipos de vínculo, preservação de registros de outros usuários, permissões, tokens antigos, cancelamento no painel e reversão em falha de integridade. Foram usados dados fictícios e SQLite; concorrência em PostgreSQL, navegador real e produção não foram verificados nesta alteração. O backend registrou 182 avisos de depreciação. Sem deploy. Ver [[Perfis-de-Acesso]] e [[Registro-de-Alteracoes]].
+
 ## 2026-10-31 — Suíte consolidada das branches
 
 A base `origin/main` (`3892258`) já continha os testes do frontend. Da `teste` (`a9645e7`) vieram 14 cenários do agente em subpastas com seus auxiliares e os testes complementares do backend. Da `Teste-Natan` (`131f1ad`) vieram os testes de aplicação, configuração, validação, modelos e eventos offline. `desenvolvimento` e `codex/desenvolvimento` apontavam para o mesmo commit da main e não acrescentavam testes.
@@ -195,3 +199,11 @@ Foram executados 13 testes direcionados do frontend, 3 do agente e 30 do backend
 Os testes são automatizados com Node.js nativo e pytest, usando DOM, armazenamento e banco simulados. A primeira execução total no ambiente restrito falhou apenas ao criar arquivos temporários; repetição no ambiente normal do Windows passou integralmente. Eles não substituem a conferência manual do botão Voltar em navegadores reais nem a publicação da versão corrigida. O relatório alfa também registrou diversas melhorias e solicitações de funcionalidade; elas não foram classificadas como defeitos corrigidos nesta rodada. Detalhes em [[Registro-de-Alteracoes]].
 
 Em 2026-11-26, a implementação dos diagnósticos foi executada diretamente no Windows normal, sem alterações persistentes: informações do sistema, conexão TCP, latência, firewall, espaço em disco, unidades removíveis, consulta de impressoras, autoteste rápido e autoteste completo retornaram sucesso. A primeira tentativa no ambiente isolado não acessou CIM nem a rede externa, mas a repetição fora dele confirmou o comportamento. Não foram executados reparos, reinicializações, limpeza de filas, impressão física, redefinição de rede ou exclusão de arquivos.
+
+## 2026-12-05 — Verificação após deploy
+
+Health check público HTTP 200; arquivos públicos do chat e do painel técnico iguais aos do commit `5e6db22`. Rotas de contatos, envio e exclusão sem token retornaram HTTP 401. Isso não valida envio e recebimento autenticados nem exclusão efetiva. Nenhuma conta real foi excluída e nenhuma mensagem foi enviada. Ver [[Hospedagem-Render]].
+
+## 2026-12-05 — Teste autenticado no painel online
+
+Conta técnica descartável excluída com sucesso após confirmação, com ausência confirmada na lista após atualização. Histórico de chat de conta de teste carregado; envio não testado. Contato excluído permaneceu temporariamente no seletor de chat aberto. Sem verificação de exclusão com histórico. Ver [[Registro-de-Alteracoes]].

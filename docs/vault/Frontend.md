@@ -4,6 +4,10 @@ tags: [smartdesk, frontend]
 
 # Frontend
 
+## Exclusão de conta — alteração local de 2026-12-05
+
+Antes de excluir, a confirmação informa que chamados, diagnósticos, mensagens e registros de sincronização vinculados serão removidos permanentemente e que pendências ainda no computador do agente não são apagadas. A alteração ainda não foi publicada. Ver [[Perfis-de-Acesso]].
+
 Ver também: [[Arquitetura]] · [[Perfis-de-Acesso]] · [[Chat-Tempo-Real]] · [[Seguranca]]
 
 HTML/CSS/JavaScript sem framework, servido pelo backend.

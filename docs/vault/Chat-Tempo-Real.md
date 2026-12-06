@@ -42,3 +42,11 @@ Validação manual local: técnico enviou pelo navegador, agente recebeu, agente
 ## 2026-11-26 — Chat do agente
 
 Adicionadas rotas autenticadas para contatos e envio HTTP, com persistência compartilhada. Ver [[Testes-e-Validacao]].
+
+## 2026-12-05 — Publicação
+
+A interface atualizada foi publicada no commit `5e6db22`. A rota de envio sem token retornou 401; a troca autenticada entre agente e painel no serviço publicado ainda precisa de teste com contas descartáveis. Ver [[Testes-e-Validacao]].
+
+## 2026-12-05 — Contatos após exclusão
+
+No teste online, o seletor já aberto ainda apresentava uma conta após sua exclusão; atualização automática da lista precisa ser revista. O histórico de um usuário de teste carregou normalmente; envio e recebimento não foram testados nesta etapa. Ver [[Testes-e-Validacao]].

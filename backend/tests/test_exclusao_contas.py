@@ -23,7 +23,7 @@ def test_propria_conta_e_conta_inexistente(client, usuarios, tokens):
 
 
 @pytest.mark.parametrize('tipo', ['chamado', 'procedimento', 'enviada', 'recebida', 'offline'])
-def test_preserva_conta_com_historico(client, usuarios, tokens, tipo):
+def test_exclui_conta_e_registro_vinculado(client, usuarios, tokens, tipo):
     uid, tid = usuarios['usuario'].id, usuarios['tecnico'].id
     registros = {
         'chamado': lambda: Chamado(usuario_id=uid, titulo='Teste', categoria='rede'),
@@ -36,11 +36,32 @@ def test_preserva_conta_com_historico(client, usuarios, tokens, tipo):
     db.session.add(registro)
     db.session.commit()
     response = client.delete(f'/api/auth/usuarios/{uid}', headers=auth(tokens['tecnico']))
-    assert response.status_code == 409
-    assert 'histórico' in response.json['erro']
-    assert db.session.get(Usuario, uid) is not None
-    assert db.session.query(type(registro)).count() == 1
-    assert ContaExcluida.query.count() == 0
+    assert response.status_code == 200
+    assert db.session.get(Usuario, uid) is None
+    assert db.session.query(type(registro)).count() == 0
+    assert db.session.get(ContaExcluida, uid) is not None
+    assert db.session.get(Usuario, tid) is not None
+
+
+def test_exclusao_preserva_registros_de_outros_usuarios(client, usuarios, tokens):
+    uid, tid = usuarios['usuario'].id, usuarios['tecnico'].id
+    outro = Usuario(nome='Outro', email='outro@example.com', papel='usuario')
+    outro.set_senha('senha-teste')
+    db.session.add(outro)
+    db.session.flush()
+    oid = outro.id
+    db.session.add_all([
+        Chamado(usuario_id=uid, titulo='Excluir', categoria='rede'),
+        Chamado(usuario_id=oid, titulo='Preservar', categoria='rede'),
+        Mensagem(remetente_id=tid, destinatario_id=uid, texto='Excluir'),
+        Mensagem(remetente_id=tid, destinatario_id=oid, texto='Preservar'),
+    ])
+    db.session.commit()
+    response = client.delete(f'/api/auth/usuarios/{uid}', headers=auth(tokens['tecnico']))
+    assert response.status_code == 200
+    assert [c.titulo for c in Chamado.query.all()] == ['Preservar']
+    assert [m.texto for m in Mensagem.query.all()] == ['Preservar']
+    assert db.session.get(Usuario, oid) is not None
 
 
 def test_exclui_conta_sem_historico_e_bloqueia_acessos(client, app, usuarios, tokens):
@@ -87,6 +108,8 @@ def test_tecnico_pode_excluir_outro_tecnico_sem_historico(client, usuarios, toke
 def test_falha_de_integridade_reverte_exclusao(client, usuarios, tokens, monkeypatch):
     from sqlalchemy.exc import IntegrityError
     uid = usuarios['usuario'].id
+    db.session.add(Chamado(usuario_id=uid, titulo='Preservado', categoria='rede'))
+    db.session.commit()
 
     def falhar():
         raise IntegrityError('DELETE', {}, Exception('referência concorrente'))
@@ -96,3 +119,4 @@ def test_falha_de_integridade_reverte_exclusao(client, usuarios, tokens, monkeyp
     assert response.status_code == 409
     assert db.session.get(Usuario, uid) is not None
     assert db.session.get(ContaExcluida, uid) is None
+    assert Chamado.query.filter_by(usuario_id=uid, titulo='Preservado').count() == 1

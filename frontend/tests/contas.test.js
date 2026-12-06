@@ -36,6 +36,9 @@ test('contas: protege a própria conta, escapa nomes e conecta o botão de exclu
   assert.deepEqual(p.chamadas.map(c => c.method), ['GET', 'DELETE', 'GET'])
   assert.equal(p.chamadas[1].url, '/auth/usuarios/2')
   assert.match(p.confirmacoes[0], /teste@example.com/)
+  assert.match(p.confirmacoes[0], /permanente/)
+  assert.match(p.confirmacoes[0], /mensagens/)
+  assert.match(p.confirmacoes[0], /pendentes no computador do agente não são apagados/)
 })
 
 test('contas: cancelar a confirmação não envia exclusão', async () => {
@@ -47,10 +50,10 @@ test('contas: cancelar a confirmação não envia exclusão', async () => {
 
 test('contas: erro da API mantém conta e permite tentar novamente', async () => {
   const p = painel()
-  p.contexto.api = async () => { throw new Error('Conta possui histórico') }
+  p.contexto.api = async () => { throw new Error('Erro de conexão') }
   await p.contexto.excluirConta(p.usuario, p.button)
   assert.equal(p.button.disabled, false)
-  assert.match(p.avisos[0], /Conta possui histórico/)
+  assert.match(p.avisos[0], /Erro de conexão/)
 })
 
 test('contas: cliques repetidos durante a exclusão enviam apenas uma solicitação', async () => {

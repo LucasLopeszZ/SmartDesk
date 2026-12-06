@@ -4,6 +4,10 @@ tags: [smartdesk, perfis, seguranca]
 
 # Perfis de Acesso
 
+## Exclusão com registros vinculados — 2026-12-05
+
+Na alteração local ainda não publicada, técnicos podem excluir outras contas junto com seus chamados, procedimentos, mensagens enviadas ou recebidas e recibos de sincronização. A exclusão é permanente e também remove as mensagens para a outra pessoa na conversa. O painel avisa antes de confirmar. Registros pendentes apenas no computador do agente não são apagados. O bloqueio da própria conta e as proteções de token continuam. A operação usa uma transação e bloqueia o usuário no PostgreSQL; concorrência real nesse banco ainda não foi testada. Os relatos históricos abaixo descrevem o comportamento anterior. Ver [[Testes-e-Validacao]].
+
 ## Revisão de exclusão — 2026-11-05
 
 O bloqueio de exclusão informa as quantidades exatas de chamados, diagnósticos/reparos, mensagens e recibos de sincronização vinculados à conta. A ausência de chamados não significa ausência desses outros vínculos. O painel mantém o motivo visível abaixo da lista, além do aviso temporário. Contas sem vínculos podem ser excluídas; histórico de outra pessoa não impede a operação. Não foi removida a proteção do histórico nem implementada desativação nesta entrega.
@@ -36,9 +40,9 @@ Regras de senha, validade e limites de login estão em [[Backend-Python]]. Logou
 
 ## Proteções na exclusão
 
-A rota DELETE em `/api/auth/usuarios/<id>` exige perfil técnico. A própria conta é protegida. Contas com chamados, procedimentos, mensagens enviadas ou recebidas ou recibos de sincronização são preservadas. Contas sem vínculos podem ser removidas definitivamente. A tabela auxiliar `contas_excluidas`, criada na inicialização, e a identificação de criação da conta no token impedem acesso HTTP ou via chat com tokens antigos quando o SQLite reutiliza um ID. O login após exclusão é recusado. Ver [[Frontend]].
+A rota DELETE em `/api/auth/usuarios/<id>` exige perfil técnico. A própria conta é protegida. A tabela auxiliar `contas_excluidas`, criada na inicialização, e a identificação de criação da conta no token impedem acesso HTTP ou via chat com tokens antigos quando o SQLite reutiliza um ID. O login após exclusão é recusado. Ver [[Frontend]].
 
-## Exclusão de contas (2026-11-01)
+## Exclusão de contas (registro histórico de 2026-11-01)
 
 `DELETE /api/auth/usuarios/<id>` é restrito a técnicos. Permite excluir outra conta de usuário ou técnico sem histórico. A própria conta é protegida. Contas com chamados, procedimentos, mensagens enviadas ou recebidas ou recibos de sincronização são bloqueadas com HTTP 409; nenhum desses registros é apagado. Conta inexistente retorna 404. A operação não implementa desativação nem exclusão de histórico.
 

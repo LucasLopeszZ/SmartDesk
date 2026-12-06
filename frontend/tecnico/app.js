@@ -193,7 +193,7 @@ async function carregarUsuarios() {
 
 async function excluirConta(usuario, button) {
   if (button.disabled || String(usuario.id) === String(usuarioLogado.id)) return
-  if (!window.confirm(`Excluir a conta de ${usuario.nome} (${usuario.email})?\n\nEsta ação é permanente. Contas com histórico de atendimento ou sincronização não podem ser excluídas.`)) return
+  if (!window.confirm(`Excluir a conta de ${usuario.nome} (${usuario.email})?\n\nEsta ação é permanente e também apaga os chamados, diagnósticos, mensagens (inclusive para outros participantes) e registros de sincronização vinculados. Os dados ainda pendentes no computador do agente não são apagados.`)) return
   button.disabled = true
   button.textContent = 'Excluindo…'
   const statusConta = document.getElementById('contas-status')

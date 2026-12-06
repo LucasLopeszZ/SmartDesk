@@ -86,34 +86,24 @@ def excluir_usuario(usuario_id):
     tecnicos = Usuario.query.filter_by(papel='tecnico').order_by(Usuario.id).with_for_update().all()
     if not any(t.id == int(get_jwt_identity()) for t in tecnicos):
         return jsonify({'erro': 'Sua conta não está mais disponível.'}), 403
-    usuario = db.session.get(Usuario, usuario_id)
+    usuario = Usuario.query.filter_by(id=usuario_id).with_for_update().first()
     if usuario is None:
         return jsonify({'erro': 'Conta não encontrada.'}), 404
     if usuario.papel == 'tecnico' and len(tecnicos) <= 1:
         return jsonify({'erro': 'Não é possível excluir o último técnico.'}), 409
 
-    # O histórico pertence ao atendimento e não deve desaparecer com uma conta.
-    vinculos = {
-        'chamados': Chamado.query.filter_by(usuario_id=usuario_id).count(),
-        'procedimentos': Procedimento.query.filter_by(usuario_id=usuario_id).count(),
-        'mensagens': Mensagem.query.filter(or_(Mensagem.remetente_id == usuario_id,
-                                              Mensagem.destinatario_id == usuario_id)).count(),
-        'sincronizacoes': EventoOffline.query.filter_by(usuario_id=usuario_id).count(),
-    }
-    if any(vinculos.values()):
-        nomes = {'chamados': 'chamado(s)', 'procedimentos': 'diagnóstico(s) ou reparo(s)',
-                 'mensagens': 'mensagem(ns) de chat', 'sincronizacoes': 'registro(s) de sincronização'}
-        detalhes = ', '.join(f'{n} {nomes[tipo]}' for tipo, n in vinculos.items() if n)
-        return jsonify({'erro': f'Esta conta possui histórico e não pode ser excluída: {detalhes}.',
-                        'vinculos': vinculos}), 409
-
     try:
+        # Todos os registros e a conta são removidos na mesma transação.
+        Mensagem.query.filter(or_(Mensagem.remetente_id == usuario_id,
+                                  Mensagem.destinatario_id == usuario_id)).delete(synchronize_session=False)
+        Chamado.query.filter_by(usuario_id=usuario_id).delete(synchronize_session=False)
+        Procedimento.query.filter_by(usuario_id=usuario_id).delete(synchronize_session=False)
+        EventoOffline.query.filter_by(usuario_id=usuario_id).delete(synchronize_session=False)
         if db.session.get(ContaExcluida, usuario_id) is None:
             db.session.add(ContaExcluida(id=usuario_id))
         db.session.delete(usuario)
         db.session.commit()
     except IntegrityError:
-        # Uma referência pode ter sido criada entre a consulta e a exclusão.
         db.session.rollback()
-        return jsonify({'erro': 'A conta possui registros vinculados e não pode ser excluída.'}), 409
-    return jsonify({'mensagem': 'Conta excluída com sucesso.'})
+        return jsonify({'erro': 'Não foi possível excluir a conta e seus registros.'}), 409
+    return jsonify({'mensagem': 'Conta e registros vinculados excluídos com sucesso.'})

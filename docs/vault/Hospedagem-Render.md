@@ -155,3 +155,7 @@ Versão ativa: a286615, deploy dep-danvokn40ujc73dcecdg, estado Deploy succeeded
 ## 2026-11-02 — Exclusão de contas publicada no Render
 
 Deploy manual do commit `f50bbf4` da main, identificado por `dep-dbka470473hc73838s50`, confirmado como **Deploy succeeded | Live**. Verificações públicas após a publicação: /health retornou ok, o HTML técnico contém a coluna Ações, o JavaScript contém o fluxo de exclusão e OPTIONS no recurso de conta anuncia DELETE. A verificação em produção foi somente de leitura. Regras em [[Perfis-de-Acesso]].
+
+## 2026-12-05 — Deploy da integração
+
+O commit `5e6db22` da `main` foi publicado manualmente; Render informou serviço ativo e health check bem-sucedido. `/health` público respondeu 200 e arquivos do painel corresponderam ao commit. Chat autenticado e exclusão efetiva em produção permanecem pendentes de testes com contas descartáveis. Ver [[Registro-de-Alteracoes]].

@@ -4,6 +4,30 @@ tags: [smartdesk, historico, alteracoes]
 
 # Registro de Alterações
 
+## 2026-12-05 — Exclusão de conta com registros vinculados
+
+- Motivo: permitir, a pedido do usuário, excluir uma conta mesmo quando possui histórico, removendo também seus registros vinculados.
+- Arquivos: `backend/app/auth/routes.py`, `backend/tests/test_exclusao_contas.py`, `backend/tests/test_chat_http.py`, `frontend/tecnico/app.js`, `frontend/tests/contas.test.js`, [[Perfis-de-Acesso]], [[Frontend]], [[Testes-e-Validacao]] e este registro.
+- Comportamento: técnicos podem excluir outras contas com chamados, procedimentos, mensagens e recibos de sincronização, apagados na mesma transação; falhas de integridade revertem a operação. O painel alerta sobre exclusão permanente, mensagens compartilhadas e pendências locais que não são removidas. Preservados os bloqueios de autoexclusão e de acesso com tokens antigos.
+- Validação efetiva: 94 testes do backend em banco SQLite temporário e 30 do frontend passaram; testes verificam tipos de vínculo, isolamento de outros usuários, proteção de acesso e rollback. Backend emitiu 182 avisos de depreciação. Uma primeira execução expôs teste de regra antiga, atualizado antes da suíte final.
+- Pendências: testes de concorrência em PostgreSQL, confirmação visual completa e verificação autenticada no serviço publicado. Sem commit, push, deploy ou exclusão de contas nesta alteração. Pendências ainda no agente não são apagadas.
+
+## 2026-12-05 — Verificação online de exclusão e chat
+
+- Motivo: verificar a versão recém-publicada usando contas de teste autorizadas.
+- Validação: uma conta técnica descartável foi excluída pelo painel após confirmação explícita; o painel informou sucesso e a conta não apareceu após atualizar a página. O chat carregou o histórico de uma conta de teste, sem envio de mensagens novas.
+- Achado: a lista de contatos do chat que já estava aberta ainda mostrava a conta excluída até a atualização; precisa de revisão. A transmissão e a recepção de mensagens não foram verificadas nesta etapa.
+- Pendências: definir como permitir exclusão quando há histórico ou verificações pendentes; preservar registros ou apagá-los são decisões distintas. O comportamento atual bloqueia a exclusão nessas condições. Sem mudança no código.
+- Notas: [[Perfis-de-Acesso]], [[Chat-Tempo-Real]] e [[Testes-e-Validacao]].
+
+## 2026-12-05 — Publicação da versão integrada no Render
+
+- Motivo: atualizar o painel online com as alterações de chat, login e informações sobre vínculos na exclusão de contas.
+- Ação: deploy manual do commit `5e6db22` da branch `main` no serviço SmartDesk. Nenhuma alteração do código da aplicação nesta etapa.
+- Validação: Render informou serviço ativo e health check HTTP 200; `/health` público respondeu 200; arquivos de chat e do painel técnico corresponderam ao commit publicado; consultas sem autenticação às rotas de contatos, mensagens e exclusão retornaram 401.
+- Pendências: envio e recebimento autenticados e exclusão efetiva não testados em produção; exigem contas descartáveis autorizadas. O deploy web não atualiza executáveis instalados. Ver [[Hospedagem-Render]], [[Chat-Tempo-Real]] e [[Testes-e-Validacao]].
+
+
 ## 2026-12-05 — Integração segura das alterações locais
 
 - Motivo: reunir as alterações locais e o histórico da branch teste com a main atual, antes da organização das branches.
