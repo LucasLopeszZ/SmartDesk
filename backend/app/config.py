@@ -16,6 +16,8 @@ class Config:
 
     SQLALCHEMY_DATABASE_URI = raw_db
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    # Detecta conexões encerradas enquanto estavam ociosas no pool.
+    SQLALCHEMY_ENGINE_OPTIONS = {'pool_pre_ping': True}
 
     JWT_SECRET_KEY = os.environ.get('JWT_SECRET_KEY')
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=8)

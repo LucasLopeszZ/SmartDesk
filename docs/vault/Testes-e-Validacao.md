@@ -4,6 +4,10 @@ tags: [smartdesk, testes, validacao]
 
 # Testes e Validação
 
+## 2026-12-05 — Recuperação de conexão encerrada
+
+Teste local encerra uma conexão SQLite devolvida ao pool e verifica que a consulta seguinte é bem-sucedida com `pool_pre_ping`. Suíte do backend: 95 aprovados, 182 avisos. Não simula o serviço PostgreSQL nem desconexão no meio de transação. Ver [[Hospedagem-Render]].
+
 ## 2026-12-05 — Exclusão com registros vinculados
 
 Em alteração local, a suíte completa passou com 94 testes de backend e 30 de frontend. Os testes cobrem remoção dos tipos de vínculo, preservação de registros de outros usuários, permissões, tokens antigos, cancelamento no painel e reversão em falha de integridade. Foram usados dados fictícios e SQLite; concorrência em PostgreSQL, navegador real e produção não foram verificados nesta alteração. O backend registrou 182 avisos de depreciação. Sem deploy. Ver [[Perfis-de-Acesso]] e [[Registro-de-Alteracoes]].

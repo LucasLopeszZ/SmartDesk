@@ -4,6 +4,20 @@ tags: [smartdesk, historico, alteracoes]
 
 # Registro de Alterações
 
+## 2026-12-05 — Conexões encerradas antes da exclusão
+
+- Motivo: teste autorizado de exclusão em produção retornou HTTP 500; logs mostraram conexão SSL do PostgreSQL encerrada durante a consulta de autenticação. A conta de teste continuou na listagem; não houve confirmação de exclusão.
+- Mudança: `backend/app/config.py` ativa `pool_pre_ping` para conferir conexões antes de reutilizá-las; `backend/tests/test_config.py` simula conexão ociosa encerrada. Notas [[Hospedagem-Render]] e [[Testes-e-Validacao]] atualizadas.
+- Validação executada: 95 testes do backend passaram em ambiente local, incluindo recuperação de conexão SQLite encerrada; 182 avisos de depreciação.
+- Limitações: ainda não comprovada a recuperação no PostgreSQL do Render; o teste não cobre conexão perdida durante uma transação. Nova tentativa de exclusão e deploy da correção ainda não realizados neste registro.
+
+## 2026-12-05 — Deploy da exclusão com registros
+
+- Motivo: publicar a regra de exclusão com registros vinculados, após os testes locais documentados abaixo.
+- Ação: commit `0ec1027` enviado às branches `main` e `master` e deploy manual da `main` no Render; serviço informou `Deploy succeeded | Live`.
+- Validação: `/health` público respondeu HTTP 200; o JavaScript do painel publicado corresponde ao commit e contém o novo aviso; uma requisição de exclusão sem autenticação retornou HTTP 401.
+- Pendências: exclusão com registros no PostgreSQL online ainda não foi executada nesta verificação; não houve exclusão de conta nesta etapa. Dados pendentes somente no computador do agente permanecem locais. Ver [[Hospedagem-Render]] e [[Testes-e-Validacao]].
+
 ## 2026-12-05 — Exclusão de conta com registros vinculados
 
 - Motivo: permitir, a pedido do usuário, excluir uma conta mesmo quando possui histórico, removendo também seus registros vinculados.

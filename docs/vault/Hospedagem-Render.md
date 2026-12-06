@@ -4,6 +4,14 @@ tags: [smartdesk, hospedagem, render]
 
 # SmartDesk no Render gratuito
 
+## 2026-12-05 — Conexões ociosas
+
+Após erro de conexão SSL encerrada durante autenticação, a configuração local passou a usar `pool_pre_ping`, que verifica conexões antes de reutilizá-las. Testado com conexão SQLite encerrada em ambiente local; ainda depende de publicação e validação no PostgreSQL. Não recupera automaticamente transações interrompidas durante uma operação. Ver [[Registro-de-Alteracoes]].
+
+## 2026-12-05 — Deploy da exclusão com registros
+
+Commit `0ec1027` publicado manualmente na `main`; Render informou serviço ativo. Health check respondeu HTTP 200, o arquivo público do painel corresponde ao commit e a rota de exclusão exige autenticação. A exclusão com registros no banco online ainda não foi testada nesta publicação. Ver [[Registro-de-Alteracoes]].
+
 A aplicacao serve frontend e API no mesmo Web Service. O agente Electron continua instalado no computador; ele nao roda no Render.
 
 ## Banco de dados
