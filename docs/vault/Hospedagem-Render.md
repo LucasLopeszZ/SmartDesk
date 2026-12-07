@@ -4,6 +4,10 @@ tags: [smartdesk, hospedagem, render]
 
 # SmartDesk no Render gratuito
 
+## 2026-12-06 — Atualização publicada
+
+Deploy `dep-dcb064flk1mc73bqipj0` do código `622c5d6` confirmado **Deploy succeeded | Live**. Antes e depois, a consulta ao Neon encontrou sete contas e ambas as contas padrão; as novas tabelas foram identificadas após a implantação. `/health` retornou `ok` e arquivos do painel responderam HTTP 200. Há snapshot prévio, mas sua restauração e os fluxos autenticados não foram testados. Ver [[Registro-de-Alteracoes]].
+
 ## 2026-12-06 — Snapshot antes da implantação
 
 O Neon confirmou snapshot manual criado às 21:47:35 (São Paulo), sem expiração indicada. Consulta somente de leitura encontrou sete contas e confirmou ambas as contas padrão antes da implantação. A restauração não foi testada. Ver [[Registro-de-Alteracoes]].

@@ -233,3 +233,6 @@ Os testes específicos do painel verificaram edição de conta comum e ausência
 ## Pré-implantação — 2026-12-06
 
 Passaram 110 testes do backend em ambiente isolado, 37 do painel e 59 do agente. Snapshot do Neon foi criado e as duas contas padrão foram identificadas por consulta somente de leitura antes da publicação. A restauração, o diálogo real e os testes autenticados online permanecem pendentes. Ver [[Registro-de-Alteracoes]].
+## Implantação do painel — 2026-12-06
+
+Render confirmou deploy ativo do código `622c5d6`; `/health` retornou `ok`, os arquivos públicos do painel responderam e a contagem de contas permaneceu sete, incluindo as duas contas padrão. As tabelas novas foram identificadas no Neon. Não houve teste autenticado nem teste de restauração do snapshot. Ver [[Registro-de-Alteracoes]].

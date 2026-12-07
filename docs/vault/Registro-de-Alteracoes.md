@@ -4,6 +4,14 @@ tags: [smartdesk, historico, alteracoes]
 
 # Registro de Alterações
 
+## 2026-12-06 — Publicação do painel e proteção de contas
+
+- Motivo: disponibilizar as alterações de segurança, edição e proteção das contas padrão.
+- Publicação: código `622c5d6` enviado aos ramos `main` e `master`; deploy manual `dep-dcb064flk1mc73bqipj0` no Render informado como **Deploy succeeded | Live**.
+- Preservação: snapshot manual Neon criado antes do deploy, sem expiração indicada. Contagem somente de leitura encontrou sete contas e ambas as contas padrão antes e depois; os números não comprovam a integridade de cada registro. As quatro tabelas novas existem após o deploy.
+- Validação: 110 testes do backend, 37 do frontend e 59 do agente passaram antes da publicação; `/health` respondeu `ok`, painel e arquivo de visibilidade de senha responderam HTTP 200, e o JavaScript publicado contém edição e proteção das contas.
+- Pendências: testes autenticados do painel, edição e chat em produção e restauração do snapshot ainda não realizados; instalador anterior não foi atualizado. Nenhuma conta ou registro foi alterado manualmente nesta publicação. Ver [[Hospedagem-Render]] e [[Testes-e-Validacao]].
+
 ## 2026-12-06 — Preparação para implantação com preservação das contas
 
 - Motivo: preparar a publicação das melhorias do painel e de segurança, preservando o banco existente.
