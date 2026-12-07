@@ -32,6 +32,37 @@
 
 <div id="toast"></div>
 
+<dialog id="confirmar-exclusao">
+    <form id="form-confirmar-exclusao" method="dialog">
+        <h2>Confirmar exclusão</h2>
+        <p id="detalhes-exclusao"></p>
+        <label for="senha-exclusao">Digite sua senha para confirmar</label>
+        <span class="senha-campo"><input id="senha-exclusao" type="password" autocomplete="current-password" maxlength="128" required><button class="senha-visibilidade" type="button" data-senha-alvo="senha-exclusao" aria-label="Mostrar senha" aria-pressed="false">&#128065;</button></span>
+        <button type="button" id="cancelar-exclusao">Cancelar</button>
+        <button type="submit">Excluir conta</button>
+    </form>
+</dialog>
+
+<dialog id="editar-conta">
+    <form id="form-editar-conta">
+        <h2>Editar conta</h2>
+        <label for="editar-nome">Nome</label>
+        <input id="editar-nome" maxlength="120" required>
+        <label for="editar-email">E-mail</label>
+        <input id="editar-email" type="email" maxlength="120" required>
+        <p id="editar-email-aviso" role="status"></p>
+        <label for="editar-maquina">Máquina / hostname</label>
+        <input id="editar-maquina" maxlength="120">
+        <label for="editar-nova-senha">Nova senha (opcional)</label>
+        <span class="senha-campo"><input id="editar-nova-senha" type="password" minlength="12" maxlength="128" autocomplete="new-password"><button class="senha-visibilidade" type="button" data-senha-alvo="editar-nova-senha" aria-label="Mostrar senha" aria-pressed="false">&#128065;</button></span>
+        <label for="editar-confirmacao">Sua senha de técnico para confirmar</label>
+        <span class="senha-campo"><input id="editar-confirmacao" type="password" maxlength="128" autocomplete="current-password" required><button class="senha-visibilidade" type="button" data-senha-alvo="editar-confirmacao" aria-label="Mostrar senha" aria-pressed="false">&#128065;</button></span>
+        <p id="editar-erro" role="alert"></p>
+        <button type="button" id="cancelar-edicao">Cancelar</button>
+        <button type="submit" id="salvar-edicao">Salvar alterações</button>
+    </form>
+</dialog>
+
 <!-- ================= MÁQUINAS ================= -->
 <template id="tpl-maquinas">
     <table>
@@ -67,13 +98,14 @@
     <form class="form-inline" id="form-cadastro">
         <input id="cad-nome" placeholder="Nome completo" required>
         <input id="cad-email" type="email" placeholder="E-mail" required>
-        <input id="cad-senha" type="password" placeholder="Senha" required>
+        <span class="senha-campo"><input id="cad-senha" type="password" placeholder="Senha" required><button class="senha-visibilidade" type="button" data-senha-alvo="cad-senha" aria-label="Mostrar senha" aria-pressed="false">&#128065;</button></span>
         <select id="cad-papel" required onchange="atualizarCampoMaquina()">
             <option value="">Perfil</option>
             <option value="usuario">Usuário</option>
             <option value="tecnico">Técnico</option>
         </select>
         <input id="cad-maquina" placeholder="Máquina (hostname)" style="display:none">
+        <span id="cad-confirmacao-campo" class="senha-campo" hidden><input id="cad-confirmacao" type="password" placeholder="Sua senha para confirmar" autocomplete="current-password" maxlength="128"><button class="senha-visibilidade" type="button" data-senha-alvo="cad-confirmacao" aria-label="Mostrar senha" aria-pressed="false">&#128065;</button></span>
         <button class="btn-entrar" type="submit">Cadastrar</button>
     </form>
     <table>
@@ -85,6 +117,7 @@
 
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <script src="../shared/api.js"></script>
+<script src="../shared/senha.js"></script>
 <script src="../shared/toast.js"></script>
 <script src="../shared/chat.js"></script>
 <script src="app.js"></script>

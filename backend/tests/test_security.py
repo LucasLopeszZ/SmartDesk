@@ -18,6 +18,30 @@ def test_chat_rejects_unauthenticated_sender(app, usuarios):
     assert Mensagem.query.count() == 0
 
 
+def test_logout_revoga_token_em_http_e_socket(app, client, usuarios, tokens):
+    token = tokens['usuario']
+    chat = socketio.test_client(app)
+    chat.emit('entrar', {'token': token})
+    assert client.post('/api/auth/logout', headers=auth(token)).status_code == 200
+    assert client.get('/api/chamados', headers=auth(token)).status_code == 401
+    chat.emit('mensagem', {'destinatario_id': usuarios['tecnico'].id, 'texto': 'bloqueada'})
+    assert not chat.is_connected()
+    assert Mensagem.query.count() == 0
+    assert client.get('/api/chamados', headers=auth(tokens['tecnico'])).status_code == 200
+
+
+def test_limite_do_chat_socket_por_usuario(app, usuarios, tokens):
+    chat = socketio.test_client(app)
+    chat.emit('entrar', {'token': tokens['usuario']})
+    for _ in range(60):
+        resposta = chat.emit('mensagem', {'destinatario_id': usuarios['tecnico'].id, 'texto': 'teste'}, callback=True)
+        assert resposta['ok'] is True
+    resposta = chat.emit('mensagem', {'destinatario_id': usuarios['tecnico'].id, 'texto': 'excesso'}, callback=True)
+    assert resposta['ok'] is False
+    assert Mensagem.query.count() == 60
+    chat.disconnect()
+
+
 def test_chat_uses_authenticated_sender(app, usuarios, tokens):
     client = socketio.test_client(app)
     client.emit('entrar', {'token': tokens['usuario']})
@@ -69,6 +93,15 @@ def test_login_throttles_attempts(client):
     assert responses[-1].status_code == 429
 
 
+def test_tentativas_de_uma_origem_nao_bloqueiam_outra(client):
+    for i in range(61):
+        client.post('/api/auth/login', json={'email': f'a{i}@example.com', 'senha': 'errada'},
+                    environ_base={'REMOTE_ADDR': '192.0.2.1'})
+    resposta = client.post('/api/auth/login', json={'email': 'outra@example.com', 'senha': 'errada'},
+                           environ_base={'REMOTE_ADDR': '192.0.2.2'})
+    assert resposta.status_code == 401
+
+
 def test_rejects_weak_password(client, tokens):
     response = client.post('/api/auth/usuarios', headers=auth(tokens['tecnico']), json={'nome': 'Teste', 'email': 'test@example.com', 'senha': '123', 'papel': 'usuario'})
     assert response.status_code == 400
@@ -118,6 +151,7 @@ def test_expired_idle_socket_cannot_receive(app, usuarios, tokens):
 def test_only_public_frontend_assets_are_served(client):
     assert client.get('/login.html').status_code == 200
     assert client.get('/shared/api.js').status_code == 200
+    assert client.get('/shared/senha.js').status_code == 200
     for asset in ('shared/visual.css', 'shared/visual.js', 'shared/img/logo.png'):
         assert client.get('/' + asset).status_code == 200
     assert client.get('/tests/api.test.js').status_code == 404

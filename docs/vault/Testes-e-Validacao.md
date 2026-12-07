@@ -4,6 +4,14 @@ tags: [smartdesk, testes, validacao]
 
 # Testes e Validação
 
+## 2026-12-05 — Geração do instalador 1.0.2
+
+Os 59 testes do agente passaram, incluindo teste simulado de evento Squirrel. O Forge gerou o instalador Windows; versão, chat, API padrão e tratamento Squirrel foram conferidos no pacote. O executável empacotado encerrou com código 0 ao receber `--squirrel-obsolete`. Não foi executada instalação completa nem verificados atalhos, login real ou funcionamento em outra máquina. Ver [[Agente-Desktop]].
+
+## 2026-12-05 — Exclusão online com histórico
+
+Uma conta descartável com histórico, autorizada para exclusão, foi removida após o deploy `b565df8`; painel informou sucesso e conta e contato não apareceram após recarregar. Primeira tentativa retornou HTTP 500 por conexão encerrada antes da autenticação; a repetição ocorreu após correção e nova confirmação. Não foi feita consulta direta ao banco para conferir cada registro vinculado. Ver [[Registro-de-Alteracoes]].
+
 ## 2026-12-05 — Recuperação de conexão encerrada
 
 Teste local encerra uma conexão SQLite devolvida ao pool e verifica que a consulta seguinte é bem-sucedida com `pool_pre_ping`. Suíte do backend: 95 aprovados, 182 avisos. Não simula o serviço PostgreSQL nem desconexão no meio de transação. Ver [[Hospedagem-Render]].
@@ -211,3 +219,17 @@ Health check público HTTP 200; arquivos públicos do chat e do painel técnico 
 ## 2026-12-05 — Teste autenticado no painel online
 
 Conta técnica descartável excluída com sucesso após confirmação, com ausência confirmada na lista após atualização. Histórico de chat de conta de teste carregado; envio não testado. Contato excluído permaneceu temporariamente no seletor de chat aberto. Sem verificação de exclusão com histórico. Ver [[Registro-de-Alteracoes]].
+## Segurança — 2026-12-06
+
+Após a reautenticação na exclusão e na criação de técnicos, passaram 101 testes do backend e 32 do frontend. Auditoria e senha incorreta foram verificadas com banco SQLite isolado; diálogo e PostgreSQL online não foram testados.
+
+Em ambiente isolado, foram validados logout e revogação em HTTP e Socket.IO e os limites de mensagens e de exclusões por usuário. A suíte completa passou com 97 testes do backend antes das últimas alterações; depois, 36 testes específicos de segurança e exclusão passaram. Também passaram 31 testes do frontend e 59 do agente. A configuração real do PostgreSQL, proxy e proteção distribuída não foram validadas. Ver [[Registro-de-Alteracoes]].
+## Contas protegidas e visibilidade de senha — 2026-12-06
+
+Os testes isolados cobrem contas protegidas com variação de maiúsculas, preservação dos registros e alternância dos botões de senha. O painel passou com 35 testes e os três testes de login do agente passaram. A revisão visual e o teste em produção permanecem pendentes. Ver [[Registro-de-Alteracoes]].
+## Edição de contas — 2026-12-06
+
+Os testes específicos do painel verificaram edição de conta comum e ausência de edição das duas contas padrão. Os testes de backend cobrem o bloqueio integral das contas protegidas em banco isolado, além de permissões, confirmação e invalidação das sessões. Validação visual, PostgreSQL e implantação ainda não foram realizadas. Ver [[Registro-de-Alteracoes]].
+## Pré-implantação — 2026-12-06
+
+Passaram 110 testes do backend em ambiente isolado, 37 do painel e 59 do agente. Snapshot do Neon foi criado e as duas contas padrão foram identificadas por consulta somente de leitura antes da publicação. A restauração, o diálogo real e os testes autenticados online permanecem pendentes. Ver [[Registro-de-Alteracoes]].

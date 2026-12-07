@@ -37,8 +37,20 @@ const Sessao = {
     if (typeof window.location.replace === 'function') window.location.replace(destino)
     else window.location.href = destino
   },
-  encerrar() {
+  async encerrar() {
+    const token = this.token()
     this.limpar()
+    if (token) {
+      try {
+        const resposta = await fetch('/api/auth/logout', {
+          method: 'POST', headers: { Authorization: `Bearer ${token}` },
+          signal: AbortSignal.timeout(5000)
+        })
+        if (!resposta.ok) throw new Error('Revogacao nao confirmada')
+      } catch {
+        window.alert('A sessão foi encerrada neste navegador, mas não foi possível confirmar o encerramento no servidor. O acesso anterior pode continuar válido até expirar.')
+      }
+    }
     // Substitui a tela protegida no histórico para impedir o retorno pelo botão Voltar.
     this.irParaLogin()
   }

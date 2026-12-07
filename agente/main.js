@@ -15,7 +15,9 @@ function validarRemetente(event) {
 function handle(name, fn) {
   ipcMain.handle(name, (event, ...args) => { validarRemetente(event); return fn(...args) })
 }
-if (!app.requestSingleInstanceLock()) app.quit()
+// O instalador Squirrel inicia o executável com eventos de instalação/atualização.
+if (require('electron-squirrel-startup')) app.quit()
+else if (!app.requestSingleInstanceLock()) app.quit()
 else app.whenReady().then(() => {
   try {
     offline = createOfflineManager({
@@ -55,8 +57,15 @@ handle('continuar-offline', () => {
 })
 handle('usuario-logado', () => sessao.usuario)
 handle('sair', async () => {
+  const token = sessao.token
   offline.logout()
   sessionVersion++
+  if (token) {
+    try { await api('/auth/logout', { method: 'POST', token, timeoutMs: 5000 }) }
+    catch {
+      dialog.showErrorBox('Sessão encerrada localmente', 'Não foi possível confirmar o encerramento no servidor. O acesso anterior pode continuar válido até expirar.')
+    }
+  }
   await janela.loadFile(pages[0])
 })
 handle('status-offline', () => offline.status())

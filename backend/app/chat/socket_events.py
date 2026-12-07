@@ -1,8 +1,9 @@
 from flask import session, request, current_app
 from flask_socketio import join_room, emit, disconnect
 from flask_jwt_extended import decode_token
-from app.extensions import socketio, db
-from app.models import Mensagem, Usuario, conta_do_token
+from app.extensions import socketio, db, limiter
+from app.models import Mensagem, Usuario, conta_do_token, TokenRevogado
+from limits import RateLimitItemPerMinute
 from sqlalchemy.exc import SQLAlchemyError
 
 
@@ -10,6 +11,8 @@ def authenticated_user(token):
     payload = decode_token(token)
     if payload.get('type') != 'access':
         raise ValueError('Token invalido')
+    if db.session.get(TokenRevogado, payload['jti']) is not None:
+        raise ValueError('Token revogado')
     user = conta_do_token(payload)
     if not user:
         raise ValueError('Usuario invalido')
@@ -44,6 +47,8 @@ def ao_receber_mensagem(dados):
         emit('erro', {'mensagem': 'Autenticacao necessaria'})
         disconnect()
         return {'ok': False, 'erro': 'Autenticacao necessaria'}
+    if not limiter.limiter.hit(RateLimitItemPerMinute(60), 'chat-socket', str(user.id)):
+        return {'ok': False, 'erro': 'Limite de mensagens atingido. Aguarde um minuto.'}
     return salvar_mensagem(user, dados)
 
 

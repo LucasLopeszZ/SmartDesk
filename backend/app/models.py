@@ -38,12 +38,44 @@ class ContaExcluida(db.Model):
     id = db.Column(db.Integer, primary_key=True, autoincrement=False)
 
 
+class TokenRevogado(db.Model):
+    __tablename__ = 'tokens_revogados'
+    jti = db.Column(db.String(36), primary_key=True)
+    expira_em = db.Column(db.DateTime, nullable=False, index=True)
+
+
+class AuditoriaExclusao(db.Model):
+    __tablename__ = 'auditoria_exclusoes'
+    id = db.Column(db.Integer, primary_key=True)
+    responsavel_id = db.Column(db.Integer, nullable=False)
+    conta_id = db.Column(db.Integer, nullable=False)
+    ocorrido_em = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+
+class VersaoSessao(db.Model):
+    __tablename__ = 'versoes_sessao'
+    usuario_id = db.Column(db.Integer, db.ForeignKey('usuarios.id'), primary_key=True)
+    versao = db.Column(db.String(36), nullable=False)
+
+
+class AuditoriaEdicao(db.Model):
+    __tablename__ = 'auditoria_edicoes'
+    id = db.Column(db.Integer, primary_key=True)
+    responsavel_id = db.Column(db.Integer, nullable=False)
+    conta_id = db.Column(db.Integer, nullable=False)
+    campos = db.Column(db.String(120), nullable=False)
+    ocorrido_em = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+
 def conta_do_token(payload):
     identity = payload.get('sub')
     if not isinstance(identity, str) or not identity.isdigit():
         return None
     user = db.session.get(Usuario, int(identity))
     if not user or user.papel not in ('usuario', 'tecnico') or user.papel != payload.get('papel'):
+        return None
+    versao = db.session.get(VersaoSessao, user.id)
+    if versao and payload.get('versao_sessao') != versao.versao:
         return None
     # SQLite pode reutilizar IDs apagados. Um token anterior não pode acessar
     # uma conta nova que recebeu o mesmo ID, nem no chat.

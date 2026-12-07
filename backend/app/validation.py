@@ -3,7 +3,7 @@ from flask import request, jsonify
 
 SCHEMAS = {
     '/api/auth/login': {'email': (120, False), 'senha': (128, False)},
-    '/api/auth/usuarios': {'nome': (120, False), 'email': (120, False), 'senha': (128, False), 'papel': (20, False), 'maquina': (120, True)},
+    '/api/auth/usuarios': {'nome': (120, False), 'email': (120, False), 'senha': (128, False), 'senha_confirmacao': (128, False), 'papel': (20, False), 'maquina': (120, True)},
     '/api/chamados': {'titulo': (200, False), 'categoria': (30, False), 'descricao': (10000, True)},
     '/api/procedimentos': {'tipo': (60, False), 'resultado': (30, False), 'detalhes': (10000, True)},
 }
@@ -11,6 +11,8 @@ SCHEMAS = {
 
 def validate_body():
     if not request.path.startswith('/api/') or request.method not in ('POST', 'PUT', 'PATCH'):
+        return
+    if request.path == '/api/auth/logout':
         return
     data = request.get_json(silent=True)
     if not isinstance(data, dict):

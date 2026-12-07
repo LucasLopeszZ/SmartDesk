@@ -35,3 +35,6 @@ Ver também: [[Registro-de-Alteracoes]] · [[Testes-e-Validacao]] · [[Agente-De
 ## Offline no desktop
 
 A sessão do agente é persistida com proteção do usuário Windows; a sessão do navegador continua em sessionStorage. Todos os novos canais IPC validam as páginas locais exatas. Token expirado impede sincronização, mas não apaga os registros nem impede ações locais da conta salva. Detalhes e limites em [[Modo-Offline]].
+## Revisão em 2026-12-06
+
+O histórico Git contém versões antigas de um SQLite com registros e de um `.env` com configuração local. Não registrar os valores; verificar se senhas foram reutilizadas e coordenar remediação do histórico com os colaboradores. O Neon informou acesso público com credenciais, sem restrição de IP no plano atual, e janela de recuperação de seis horas, sem snapshots configurados. A aplicação local recebeu reautenticação e auditoria na exclusão e na criação de técnicos, sem novo perfil administrador. Ver [[Registro-de-Alteracoes]] e [[Hospedagem-Render]].

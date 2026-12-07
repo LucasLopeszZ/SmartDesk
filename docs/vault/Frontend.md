@@ -78,3 +78,9 @@ Chat com seleção de contatos, reconexão e histórico recuperado; exclusão mo
 O login web agora recusa e-mail ou senha preenchidos apenas com espaços antes de acionar a API; o servidor aplica a mesma regra. Ao sair, a sessão é apagada e a tela de login substitui a página protegida no histórico. As áreas de técnico e usuário também verificam a sessão quando o navegador restaura uma página pelo botão Voltar. Assim, uma tela anterior não deve voltar a exibir conteúdo protegido depois do logout.
 
 Sessões armazenadas de forma corrompida são descartadas. A validação foi automatizada para os fluxos de login, sessão expirada, saída e restauração pelo histórico. Consulte [[Testes-e-Validacao]] e [[Registro-de-Alteracoes]]. Publicação e conferência visual no painel online continuam pendentes.
+## Visibilidade de senha — 2026-12-06
+
+Os campos de login, cadastro e confirmação da exclusão oferecem botão de olho com rótulo acessível para mostrar ou ocultar a senha. A senha volta a ficar oculta ao redefinir o formulário ou fechar a confirmação de exclusão. Ver [[Registro-de-Alteracoes]].
+## Edição de contas — 2026-12-06
+
+O cadastro técnico oferece edição de nome, e-mail, máquina e senha opcional das contas comuns, com confirmação da senha do técnico. As contas padrão aparecem protegidas, sem edição ou exclusão. O botão de edição acompanha o estilo do botão de exclusão. Falta verificar visualmente. Ver [[Registro-de-Alteracoes]].

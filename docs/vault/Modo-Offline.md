@@ -55,3 +55,6 @@ Fonte técnica: [Electron safeStorage](https://www.electronjs.org/docs/latest/ap
 O botão **Continuar com a conta salva** estava ausente do HTML, apesar de existir no código. Foi restaurado com explicação das condições de uso e tratamento de erros. O primeiro acesso exige internet; sair remove o acesso salvo, preservando a fila. Não foi implementado login por senha sem servidor nem acesso offline ao painel web.
 
 Validação manual em perfil Electron separado: login online, fechamento do aplicativo, desligamento do servidor local de teste, reabertura e entrada pela conta salva. Nenhum reparo real foi executado. Ver [[Testes-e-Validacao]].
+## Saída e revogação — 2026-12-06
+
+Ao sair, o agente remove a sessão local e tenta revogar o token no servidor. Sem conexão ou confirmação, informa que o token remoto ainda pode ser válido até expirar. Pendências locais são preservadas. Ver [[Registro-de-Alteracoes]].

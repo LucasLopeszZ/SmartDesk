@@ -4,9 +4,17 @@ tags: [smartdesk, hospedagem, render]
 
 # SmartDesk no Render gratuito
 
+## 2026-12-06 — Snapshot antes da implantação
+
+O Neon confirmou snapshot manual criado às 21:47:35 (São Paulo), sem expiração indicada. Consulta somente de leitura encontrou sete contas e confirmou ambas as contas padrão antes da implantação. A restauração não foi testada. Ver [[Registro-de-Alteracoes]].
+
+## 2026-12-06 — Revisão de segurança, sem alterações online
+
+No Render, `DATABASE_URL` e `JWT_SECRET_KEY` estavam presentes e mascaradas, sem revelar valores. No projeto Neon documentado, a interface informou acesso público por qualquer IP com credenciais; o plano atual não oferece allowlist nem VPC. Informou seis horas de histórico, sem snapshots ou agendamento, e exibiu um papel proprietário do banco. A identidade efetivamente usada pelo Render, TLS e permissões exatas não foram confirmadas; não houve conexão direta nem teste de restauração. Restringir rede exige avaliar plano e conectividade do Render para não interromper serviço. Ver [[Registro-de-Alteracoes]].
+
 ## 2026-12-05 — Conexões ociosas
 
-Após erro de conexão SSL encerrada durante autenticação, a configuração local passou a usar `pool_pre_ping`, que verifica conexões antes de reutilizá-las. Testado com conexão SQLite encerrada em ambiente local; ainda depende de publicação e validação no PostgreSQL. Não recupera automaticamente transações interrompidas durante uma operação. Ver [[Registro-de-Alteracoes]].
+Após erro de conexão SSL encerrada durante autenticação, a configuração passou a usar `pool_pre_ping`, que verifica conexões antes de reutilizá-las. Testado com conexão SQLite encerrada em ambiente local e publicado no commit `b565df8`; falta validação sob condições reais de desconexão no PostgreSQL. Não recupera automaticamente transações interrompidas durante uma operação. Ver [[Registro-de-Alteracoes]].
 
 ## 2026-12-05 — Deploy da exclusão com registros
 

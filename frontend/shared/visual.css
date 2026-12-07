@@ -60,3 +60,20 @@ input,select,textarea { border:1px solid #d5dfed; border-radius:8px; padding:12p
 @media(max-width:1050px) { .sidebar { width:218px; min-width:218px; } .brand-mark { transform:scale(.82); flex-shrink:0; } .content { padding:22px; } .page-date { display:none; } .card { flex-wrap:wrap; } .repair-card .btn-entrar { margin-left:88px; } .tabs button { min-width:85px; } }
 @media(max-width:650px) { .app { display:block; } .sidebar { width:100%; min-width:0; height:auto; position:relative; } .brand { height:86px; } .sidebar .usuario-logado { margin:8px 16px; padding:10px; } .sidebar .menu { display:flex; flex-wrap:wrap; padding:8px; } .sidebar .menu a { flex:1; justify-content:center; min-height:44px; padding:12px; font-size:10px; gap:7px; border-left:0; border-radius:8px; } .sidebar .menu a.active { border-left:0; } .sidebar .menu a .fa-solid { font-size:16px; width:auto; } .sidebar .rodape { margin:8px 16px 16px; padding:10px; } .content { padding:20px 14px; } .page-heading h1 { font-size:24px; } .heading-symbol { width:44px; height:44px; font-size:22px; } .tabs { gap:8px; } .tabs button { min-width:28%; padding:14px 8px; font-size:12px; } .repair-symbol { width:44px; height:44px; font-size:22px; } .repair-copy { gap:12px; } .card { padding:18px; gap:16px; } .card h3 { font-size:17px; } .repair-card .btn-entrar { margin:0; width:100%; } .form-inline { padding:18px; } }
 @media(prefers-reduced-motion:reduce) { * { transition:none!important; animation:none!important; } }
+/* Controle acessível de visibilidade das senhas. */
+.senha-campo { position:relative; display:inline-flex; align-items:flex-start; min-width:0; }
+.senha-campo[hidden] { display:none; }
+.senha-campo input { padding-right:48px !important; min-width:0; }
+.login-box .senha-campo { display:flex; width:100%; }
+.login-box .senha-campo input { width:100%; }
+.senha-campo button.senha-visibilidade, .login-box .senha-campo button.senha-visibilidade { position:absolute; right:4px; top:4px; width:38px; height:38px; padding:0; margin:0; border:0; border-radius:6px; color:#264c7b; background:transparent; cursor:pointer; font-size:19px; line-height:1; }
+.senha-campo button.senha-visibilidade:hover, .login-box .senha-campo button.senha-visibilidade:hover { background:#e4eefb; }
+.senha-campo button.senha-visibilidade:focus-visible { outline:2px solid #0865e8; }
+
+#editar-conta { width:min(480px, 92vw); max-height:90vh; overflow:auto; padding:24px; border:0; border-radius:14px; color:var(--ink); box-shadow:0 12px 38px #102f6040; }
+#editar-conta::backdrop { background:#071b38a6; }
+#form-editar-conta { display:grid; gap:8px; }
+#form-editar-conta input { width:100%; padding:10px; border:1px solid #b9c9dc; border-radius:8px; }
+#form-editar-conta .senha-campo { width:100%; }
+#form-editar-conta button:not(.senha-visibilidade) { padding:10px; border:1px solid #bad0ed; border-radius:8px; cursor:pointer; }
+#salvar-edicao { background:#0865e8; color:white; }

@@ -26,7 +26,7 @@ body { background: #d9d9d9; }
         <div class="brand"><div class="brand-mark"><img src="img/logo.png" alt="SmartDesk"></div></div>
         <form id="form-login">
             <input id="email" type="email" placeholder="E-mail" required>
-            <input id="senha" type="password" placeholder="Senha" required>
+            <span class="senha-campo"><input id="senha" type="password" placeholder="Senha" required><button class="senha-visibilidade" type="button" data-senha-alvo="senha" aria-label="Mostrar senha" aria-pressed="false">&#128065;</button></span>
             <button type="submit">Entrar</button>
         </form>
         <button id="continuar-offline" type="button">Continuar com a conta salva</button>
@@ -35,6 +35,7 @@ body { background: #d9d9d9; }
     </div>
 </div>
 
+<script src="senha.js"></script>
 <script src="login.js"></script>
 </body>
 </html>

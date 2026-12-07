@@ -4,6 +4,76 @@ tags: [smartdesk, historico, alteracoes]
 
 # Registro de Alterações
 
+## 2026-12-06 — Preparação para implantação com preservação das contas
+
+- Motivo: preparar a publicação das melhorias do painel e de segurança, preservando o banco existente.
+- Verificação: snapshot manual do Neon criado com sucesso em 2026-12-06 às 21:47:35, horário de São Paulo; painel informou que não expira. Uma consulta somente de leitura encontrou sete contas, incluindo as duas contas padrão. O histórico automático oferece seis horas; a restauração do snapshot ainda não foi testada.
+- Código: a inicialização usa `create_all` para adicionar tabelas ausentes, sem recriar as tabelas existentes; conferir compatibilidade e permissões antes da implantação. Ver [[Hospedagem-Render]] e [[Testes-e-Validacao]].
+- Validação anterior à publicação: 110 testes do backend em ambiente isolado, 37 do painel e 59 do agente passaram. Os avisos de depreciação do backend permanecem.
+- Pendências: publicação e nova contagem após o deploy, testes autenticados e validação real de restauração. Os dados podem mudar entre as verificações por uso legítimo; não se deve prometer preservação absoluta.
+
+## 2026-12-06 — Bloqueio de edição das contas padrão
+
+- Motivo: preservar integralmente as contas padrão e alinhar visualmente os botões de edição e exclusão.
+- Arquivos: `backend/app/auth/routes.py`, `backend/tests/test_edicao_contas.py`, `frontend/tecnico/app.js`, `frontend/shared/style.css`, `frontend/tests/contas.test.js`, [[Perfis-de-Acesso]], [[Frontend]], [[Testes-e-Validacao]] e este registro.
+- Mudança: a API recusa qualquer edição das contas padrão, e o painel exibe “Conta protegida” sem ações para elas. O botão Editar ganhou ícone, cores e dimensões coerentes com Excluir. A alteração não impede acesso direto ao banco.
+- Validação: testes de painel e de backend em ambiente isolado cobrem contas padrão e contas comuns. Revisão visual e produção pendentes; sem deploy nesta entrega. Ver [[Testes-e-Validacao]].
+
+## 2026-12-06 — Edição de dados das contas
+
+- Motivo: permitir ao técnico corrigir nome, e-mail, máquina e senha de contas pelo painel.
+- Arquivos: `backend/app/models.py`, `backend/app/auth/routes.py`, `backend/tests/test_edicao_contas.py`, `frontend/tecnico/index.html`, `frontend/tecnico/app.js`, `frontend/shared/visual.css`, `frontend/tests/contas.test.js`, [[Perfis-de-Acesso]], [[Frontend]], [[Testes-e-Validacao]] e este registro.
+- Mudança: formulário exige senha atual do técnico; edição de senha invalida sessões online anteriores no HTTP e chat, preservando histórico; auditoria registra somente identificadores e nomes de campos alterados. E-mails das contas protegidas não podem ser mudados nem atribuídos a outra conta. Não há edição de perfil.
+- Validação: 108 testes do backend passaram em ambiente isolado; a suíte do painel passou com 35 testes antes do teste adicional de edição e, depois, os 8 testes de contas, incluindo o formulário. O diálogo real não foi testado visualmente. Ver [[Testes-e-Validacao]].
+- Pendências: não publicado; requer criação das novas tabelas no PostgreSQL com permissão apropriada e teste de interface e implantação. Sessões offline armazenadas no dispositivo não podem ser revogadas remotamente enquanto estiver sem conexão. Técnico continua tendo poder de alterar senha de outro técnico; separação de administrador permanece pendente.
+
+## 2026-12-06 — Contas protegidas e visualização de senha
+
+- Motivo: impedir a exclusão das duas contas de referência e facilitar a conferência de senhas digitadas.
+- Arquivos: `backend/app/auth/routes.py`, `backend/app/__init__.py`, `backend/tests/test_exclusao_contas.py`, `backend/tests/test_security.py`, `frontend/login.html`, `frontend/tecnico/index.html`, `frontend/tecnico/app.js`, `frontend/shared/senha.js`, `frontend/shared/visual.css`, `frontend/tests/contas.test.js`, `frontend/tests/senha.test.js`, `agente/renderer/login.html`, `agente/renderer/senha.js`, `agente/renderer/visual.css`, [[Perfis-de-Acesso]], [[Frontend]], [[Agente-Desktop]], [[Testes-e-Validacao]] e este registro.
+- Mudança: o servidor recusa exclusão de `usuario@smartdesk.com` e `tecnico@smartdesk.com`, sem diferenciar maiúsculas; a lista apresenta conta protegida. Botões de olho mostram ou ocultam os campos de senha no login web, login do agente, cadastro e confirmação de exclusão.
+- Validação: testes específicos verificaram a alternância de tipo e rótulo, o cancelamento, as proteções de contas e a preservação de seus registros em ambiente isolado. Ver [[Testes-e-Validacao]].
+- Pendências: revisão visual em navegador e aplicativo real; as mudanças locais ainda não foram publicadas nem incluídas em novo instalador. A restrição atua na aplicação, não impede alterações diretas por alguém com acesso ao banco.
+
+## 2026-12-06 — Reautenticação e avaliação do banco
+
+- Motivo: dificultar exclusões por sessão roubada e verificar a exposição do banco online.
+- Arquivos: `backend/app/auth/routes.py`, `backend/app/models.py`, `backend/app/validation.py`, `backend/tests/test_chat_http.py`, `backend/tests/test_exclusao_contas.py`, `frontend/tecnico/app.js`, `frontend/tecnico/index.html`, `frontend/tests/contas.test.js`, [[Perfis-de-Acesso]], [[Hospedagem-Render]], [[Testes-e-Validacao]] e este registro.
+- Mudança: exclusão exige senha atual do técnico, usa formulário com campo protegido e grava identificadores em auditoria na mesma transação. Criar técnico também exige senha do responsável e tem limite de tentativas. Não foi criado perfil administrador nem alterado o banco online.
+- Validação: 101 testes do backend em SQLite isolado e 32 do frontend passaram. O cancelamento, senha incorreta, limite, exclusão e auditoria foram testados. Não houve teste manual do diálogo nem da nova tabela no PostgreSQL.
+- Verificação externa: no Render, variáveis sensíveis aparecem mascaradas. No Neon, projeto de banco mostra acesso pela internet de qualquer IP com credenciais, sem allowlist nem VPC no plano atual; recuperação histórica de seis horas e sem snapshots/schedule; um papel proprietário listado. Não foi confirmada a conexão da aplicação com identidade, certificados ou permissões desse papel.
+- Histórico Git: arquivos `backend/.env` e `backend/instance/smartdesk.db` apareceram em versões antigas; o `.env` examinado usava SQLite e tinha chave JWT de 29 caracteres, sem confirmar relação com segredos atuais. Bancos históricos contêm contas e registros; conteúdo pessoal não foi exibido. Pendentes: avaliar exposição e rotação de credenciais eventualmente reutilizadas, backup e histórico do repositório, revisar TLS e privilégio mínimo, acesso de rede e perfil administrador. Nenhuma credencial foi registrada; sem deploy ou alteração da infraestrutura.
+
+## 2026-12-06 — Proteções de sessão, chat e login
+
+- Motivo: reduzir reutilização de sessão após saída e abuso dos limites de mensagens e login.
+- Arquivos: `backend/app/models.py`, `backend/app/__init__.py`, `backend/app/auth/routes.py`, `backend/app/validation.py`, `backend/app/chat/socket_events.py`, `backend/tests/test_security.py`, `backend/tests/test_exclusao_contas.py`, `frontend/shared/api.js`, `frontend/tests/logout.test.js`, `agente/main.js`, [[Chat-Tempo-Real]], [[Modo-Offline]], [[Perfis-de-Acesso]], [[Testes-e-Validacao]] e este registro.
+- Mudança: revogação persistida do token no logout online, inclusive no Socket.IO; limite de 60 mensagens por minuto por usuário no Socket.IO; limite global de login substituído por limite por endereço observado e limite por conta mantido. Exclusões limitadas por técnico e registradas em log por identificadores. Em falha, o painel e o agente informam que a sessão só foi encerrada localmente.
+- Validação: 97 testes do backend passaram em SQLite isolado antes das últimas alterações; depois, 36 testes específicos de segurança e exclusão passaram. Também passaram 31 testes do frontend e 59 do agente. O teste de limite de chat gravou 60 mensagens fictícias e rejeitou a próxima; o teste de logout confirmou rejeição no HTTP e no chat.
+- Pendências: validar endereço real atrás do proxy Render; limites usam memória local e não são compartilhados entre processos; conta conhecida pode ser temporariamente bloqueada; exclusão ainda permite técnico e precisa de proteção adicional; infraestrutura PostgreSQL, histórico Git, CSP e backups não auditados. Logout offline não revoga token remoto. Alterações não publicadas e instalador anterior não as inclui.
+
+## 2026-12-05 — Novo instalador do agente Windows
+
+- Motivo: gerar um instalador atualizado após relatos de instalação antiga que não terminava.
+- Arquivos: `agente/main.js`, `agente/package.json`, `agente/package-lock.json`, `agente/tests/instalador.test.js`, [[Agente-Desktop]], [[Testes-e-Validacao]] e este registro. Artefatos gerados em `agente/out/make/squirrel.windows/x64`.
+- Mudança: tratar eventos Squirrel sem iniciar a interface; versão do agente atualizada para 1.0.2. O instalador usa o ícone SmartDesk já configurado.
+- Validação: 59 testes do agente aprovados; Forge concluiu `npm.cmd run make`; pacote ASAR contém versão, chat, API padrão e tratamento Squirrel; executável empacotado encerrou com código 0 em `--squirrel-obsolete`. Instalador de 153.268.224 bytes; SHA-256 em [[Agente-Desktop]].
+- Pendências: instalação completa, atalhos, execução normal do agente instalado e login real não verificados; sem commit, push ou publicação em Releases nesta entrega. Não há confirmação de que a causa exata do problema anterior era o tratamento Squirrel.
+
+## 2026-12-05 — Teste online da exclusão com histórico
+
+- Motivo: verificar a exclusão de uma conta descartável com registros, mediante confirmação explícita.
+- Resultado: após falha inicial de conexão registrada abaixo, publicada a verificação de conexões e repetida a exclusão autorizada; o painel informou sucesso e a conta não apareceu na lista depois de atualizar a página. Após recarregar, também não apareceu nos contatos do chat.
+- Limites: a remoção física de cada registro no PostgreSQL não foi inspecionada diretamente; não houve teste de concorrência ou desconexão deliberada. O ajuste de conexão foi publicado no commit `b565df8`.
+- Notas: [[Testes-e-Validacao]], [[Hospedagem-Render]] e [[Perfis-de-Acesso]]. Nenhuma alteração de código nesta verificação.
+
+## 2026-12-05 — Publicação da verificação de conexões
+
+- Motivo: evitar reutilização de conexões ociosas já encerradas após erro 500 na autenticação de uma exclusão de teste.
+- Ação: commit `b565df8` enviado à `main` e `master`; deploy manual da `main` ficou `Deploy succeeded | Live` no Render.
+- Validação: suíte local do backend passou com 95 testes, incluindo simulação de conexão SQLite encerrada; Render confirmou deploy e health check interno.
+- Pendências: recuperação sob condições reais no PostgreSQL não comprovada; a conta de teste não foi excluída na tentativa que retornou 500. O ajuste não recupera transações que percam conexão durante a execução. Ver [[Hospedagem-Render]] e [[Testes-e-Validacao]].
+
 ## 2026-12-05 — Conexões encerradas antes da exclusão
 
 - Motivo: teste autorizado de exclusão em produção retornou HTTP 500; logs mostraram conexão SSL do PostgreSQL encerrada durante a consulta de autenticação. A conta de teste continuou na listagem; não houve confirmação de exclusão.

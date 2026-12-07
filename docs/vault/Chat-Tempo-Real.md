@@ -50,3 +50,6 @@ A interface atualizada foi publicada no commit `5e6db22`. A rota de envio sem to
 ## 2026-12-05 — Contatos após exclusão
 
 No teste online, o seletor já aberto ainda apresentava uma conta após sua exclusão; atualização automática da lista precisa ser revista. O histórico de um usuário de teste carregou normalmente; envio e recebimento não foram testados nesta etapa. Ver [[Testes-e-Validacao]].
+## Segurança local — 2026-12-06
+
+O Socket.IO verifica tokens revogados e limita a 60 envios por minuto por usuário no processo atual. HTTP possui limite próprio. O limite em memória não é compartilhado entre processos nem instâncias; validar armazenamento compartilhado antes de escalar. Ver [[Registro-de-Alteracoes]].

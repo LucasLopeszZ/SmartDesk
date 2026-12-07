@@ -4,6 +4,10 @@ tags: [smartdesk, perfis, seguranca]
 
 # Perfis de Acesso
 
+As contas `usuario@smartdesk.com` e `tecnico@smartdesk.com` são protegidas contra exclusão pela API, independentemente de maiúsculas. Isso não restringe a administração direta do banco. Ver [[Registro-de-Alteracoes]].
+
+No código local, técnicos podem editar nome, e-mail, máquina e senha de contas comuns mediante confirmação da própria senha. As duas contas padrão são protegidas contra qualquer edição e exclusão pela aplicação. A troca de senha invalida sessões online anteriores. Não foi criada separação entre técnico e administrador; acesso offline já armazenado não pode ser revogado enquanto o computador estiver desconectado.
+
 ## Exclusão com registros vinculados — 2026-12-05
 
 Na alteração local ainda não publicada, técnicos podem excluir outras contas junto com seus chamados, procedimentos, mensagens enviadas ou recebidas e recibos de sincronização. A exclusão é permanente e também remove as mensagens para a outra pessoa na conversa. O painel avisa antes de confirmar. Registros pendentes apenas no computador do agente não são apagados. O bloqueio da própria conta e as proteções de token continuam. A operação usa uma transação e bloqueia o usuário no PostgreSQL; concorrência real nesse banco ainda não foi testada. Os relatos históricos abaixo descrevem o comportamento anterior. Ver [[Testes-e-Validacao]].
@@ -51,3 +55,6 @@ No PostgreSQL, o backend bloqueia as linhas dos técnicos durante a transação 
 A tabela adicional `contas_excluidas` guarda apenas IDs excluídos, sem nome, e-mail ou senha. É criada por `db.create_all()` na inicialização, sem alterar colunas existentes. Novos tokens incluem a data de criação da conta; a autenticação HTTP e do chat compara esse identificador. Tokens legados sem esse campo continuam válidos para contas que nunca tiveram seu ID excluído. Isso impede que a reutilização de IDs pelo SQLite conceda acesso com um token antigo. Não remover os marcadores da tabela como limpeza rotineira.
 
 Uma conta excluída não consegue fazer login; sessões anteriores são recusadas nas próximas operações protegidas, no envio e na entrega de mensagens. A interface de uma sessão ociosa não é fechada instantaneamente. Ver [[Frontend]] e [[Testes-e-Validacao]].
+## Sessões e exclusão — 2026-12-06
+
+O logout online revoga o token atual para HTTP e chat. A exclusão exige a senha atual do técnico, é limitada a cinco solicitações por minuto por técnico e é registrada em tabela de auditoria na mesma transação. Criar outro técnico também exige senha do responsável. Um técnico continua podendo excluir outra conta e os registros vinculados: separação de administrador permanece pendente. Ver [[Registro-de-Alteracoes]].

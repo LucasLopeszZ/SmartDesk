@@ -1,7 +1,11 @@
 import pytest
 from flask_jwt_extended import create_access_token
 from app.extensions import db, socketio
-from app.models import Usuario, Chamado, Procedimento, Mensagem, EventoOffline, ContaExcluida
+from app.models import Usuario, Chamado, Procedimento, Mensagem, EventoOffline, ContaExcluida, AuditoriaExclusao
+
+
+def excluir(client, url, headers=None, senha='senha-tecnico'):
+    return client.delete(url, headers=headers, json={'senha': senha})
 
 
 def auth(token):
@@ -10,15 +14,66 @@ def auth(token):
 
 def test_exclusao_exige_tecnico(client, usuarios, tokens):
     url = f"/api/auth/usuarios/{usuarios['tecnico'].id}"
-    assert client.delete(url).status_code == 401
-    assert client.delete(url, headers=auth(tokens['usuario'])).status_code == 403
+    assert excluir(client, url).status_code == 401
+    assert excluir(client, url, headers=auth(tokens['usuario'])).status_code == 403
     assert Usuario.query.count() == 2
+
+
+@pytest.mark.parametrize('email', ['usuario@smartdesk.com', 'Tecnico@SmartDesk.com'])
+def test_contas_protegidas_nao_podem_ser_excluidas(client, usuarios, tokens, email):
+    pessoa = Usuario(nome='Conta protegida', email=email, papel='usuario')
+    pessoa.set_senha('senha-local')
+    db.session.add(pessoa)
+    db.session.commit()
+    uid = pessoa.id
+    db.session.add(Chamado(usuario_id=uid, titulo='Preservado', categoria='rede'))
+    db.session.commit()
+    resposta = excluir(client, f'/api/auth/usuarios/{uid}', headers=auth(tokens['tecnico']))
+    assert resposta.status_code == 403
+    assert db.session.get(Usuario, uid) is not None
+    assert Chamado.query.filter_by(usuario_id=uid).count() == 1
+    assert AuditoriaExclusao.query.count() == 0
+
+
+def test_exclusao_exige_senha_e_audita(client, usuarios, tokens):
+    uid, tid = usuarios['usuario'].id, usuarios['tecnico'].id
+    url = f'/api/auth/usuarios/{uid}'
+    assert excluir(client, url, headers=auth(tokens['tecnico']), senha='errada').status_code == 403
+    assert db.session.get(Usuario, uid) is not None
+    assert AuditoriaExclusao.query.count() == 0
+    assert excluir(client, url, headers=auth(tokens['tecnico'])).status_code == 200
+    registro = AuditoriaExclusao.query.one()
+    assert (registro.responsavel_id, registro.conta_id) == (tid, uid)
+
+
+def test_cadastro_tecnico_exige_senha_do_responsavel(client, usuarios, tokens):
+    dados = {'nome': 'Novo tecnico', 'email': 'novo@example.com',
+             'senha': 'senha-nova-segura', 'papel': 'tecnico'}
+    headers = auth(tokens['tecnico'])
+    assert client.post('/api/auth/usuarios', headers=headers, json=dados).status_code == 403
+    dados['senha_confirmacao'] = 'senha-tecnico'
+    assert client.post('/api/auth/usuarios', headers=headers, json=dados).status_code == 201
+
+
+def test_limita_exclusoes_por_tecnico(client, usuarios, tokens):
+    ids = []
+    for i in range(6):
+        pessoa = Usuario(nome='Teste', email=f'limite{i}@example.com', papel='usuario')
+        pessoa.set_senha('senha-teste')
+        db.session.add(pessoa)
+        db.session.flush()
+        ids.append(pessoa.id)
+    db.session.commit()
+    for uid in ids[:5]:
+        assert excluir(client, f'/api/auth/usuarios/{uid}', headers=auth(tokens['tecnico'])).status_code == 200
+    assert excluir(client, f'/api/auth/usuarios/{ids[5]}', headers=auth(tokens['tecnico'])).status_code == 429
+    assert db.session.get(Usuario, ids[5]) is not None
 
 
 def test_propria_conta_e_conta_inexistente(client, usuarios, tokens):
     headers = auth(tokens['tecnico'])
-    assert client.delete(f"/api/auth/usuarios/{usuarios['tecnico'].id}", headers=headers).status_code == 409
-    assert client.delete('/api/auth/usuarios/99999', headers=headers).status_code == 404
+    assert excluir(client, f"/api/auth/usuarios/{usuarios['tecnico'].id}", headers=headers).status_code == 409
+    assert excluir(client, '/api/auth/usuarios/99999', headers=headers).status_code == 404
     assert Usuario.query.count() == 2
 
 
@@ -35,7 +90,7 @@ def test_exclui_conta_e_registro_vinculado(client, usuarios, tokens, tipo):
     registro = registros[tipo]()
     db.session.add(registro)
     db.session.commit()
-    response = client.delete(f'/api/auth/usuarios/{uid}', headers=auth(tokens['tecnico']))
+    response = excluir(client, f'/api/auth/usuarios/{uid}', headers=auth(tokens['tecnico']))
     assert response.status_code == 200
     assert db.session.get(Usuario, uid) is None
     assert db.session.query(type(registro)).count() == 0
@@ -57,7 +112,7 @@ def test_exclusao_preserva_registros_de_outros_usuarios(client, usuarios, tokens
         Mensagem(remetente_id=tid, destinatario_id=oid, texto='Preservar'),
     ])
     db.session.commit()
-    response = client.delete(f'/api/auth/usuarios/{uid}', headers=auth(tokens['tecnico']))
+    response = excluir(client, f'/api/auth/usuarios/{uid}', headers=auth(tokens['tecnico']))
     assert response.status_code == 200
     assert [c.titulo for c in Chamado.query.all()] == ['Preservar']
     assert [m.texto for m in Mensagem.query.all()] == ['Preservar']
@@ -68,7 +123,7 @@ def test_exclui_conta_sem_historico_e_bloqueia_acessos(client, app, usuarios, to
     uid = usuarios['usuario'].id
     chat = socketio.test_client(app)
     chat.emit('entrar', {'token': tokens['usuario']})
-    assert client.delete(f'/api/auth/usuarios/{uid}', headers=auth(tokens['tecnico'])).status_code == 200
+    assert excluir(client, f'/api/auth/usuarios/{uid}', headers=auth(tokens['tecnico'])).status_code == 200
     assert db.session.get(Usuario, uid) is None
     assert uid not in [u['id'] for u in client.get('/api/auth/usuarios', headers=auth(tokens['tecnico'])).json]
     assert client.post('/api/auth/login', json={'email': usuarios['usuario'].email, 'senha': 'senha-usuario'}).status_code == 401
@@ -81,7 +136,7 @@ def test_exclui_conta_sem_historico_e_bloqueia_acessos(client, app, usuarios, to
 def test_token_antigo_nao_acessa_id_reutilizado(client, app, usuarios, tokens):
     uid = usuarios['usuario'].id
     antigo = create_access_token(identity=str(uid), additional_claims={'papel': 'usuario'})
-    assert client.delete(f'/api/auth/usuarios/{uid}', headers=auth(tokens['tecnico'])).status_code == 200
+    assert excluir(client, f'/api/auth/usuarios/{uid}', headers=auth(tokens['tecnico'])).status_code == 200
     nova = Usuario(id=uid, nome='Nova conta', email='nova@example.com', papel='usuario')
     nova.set_senha('nova-senha')
     db.session.add(nova)
@@ -101,7 +156,7 @@ def test_tecnico_pode_excluir_outro_tecnico_sem_historico(client, usuarios, toke
     db.session.add(outro)
     db.session.commit()
     uid = outro.id
-    assert client.delete(f'/api/auth/usuarios/{uid}', headers=auth(tokens['tecnico'])).status_code == 200
+    assert excluir(client, f'/api/auth/usuarios/{uid}', headers=auth(tokens['tecnico'])).status_code == 200
     assert Usuario.query.filter_by(papel='tecnico').count() == 1
 
 
@@ -115,8 +170,9 @@ def test_falha_de_integridade_reverte_exclusao(client, usuarios, tokens, monkeyp
         raise IntegrityError('DELETE', {}, Exception('referência concorrente'))
 
     monkeypatch.setattr(db.session, 'commit', falhar)
-    response = client.delete(f'/api/auth/usuarios/{uid}', headers=auth(tokens['tecnico']))
+    response = excluir(client, f'/api/auth/usuarios/{uid}', headers=auth(tokens['tecnico']))
     assert response.status_code == 409
     assert db.session.get(Usuario, uid) is not None
     assert db.session.get(ContaExcluida, uid) is None
+    assert AuditoriaExclusao.query.count() == 0
     assert Chamado.query.filter_by(usuario_id=uid, titulo='Preservado').count() == 1

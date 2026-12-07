@@ -4,6 +4,12 @@ tags: [smartdesk, agente, electron]
 
 # Agente Desktop
 
+## 2026-12-05 — Instalador Windows 1.0.2
+
+O agente foi atualizado para tratar eventos do Squirrel sem abrir a janela e gerado com ícone SmartDesk em `agente/out/make/squirrel.windows/x64/smartdesk-agente-1.0.2 Setup.exe`. A aplicação empacotada usa a API pública padrão e inclui o chat. O arquivo tem 153.268.224 bytes e SHA-256 `FD382A914AF9115B0D7E0DD8DFD9DA925300AE581057E185E7D883EA5679FAD2`.
+
+Validação: 59 testes do agente passaram; Forge gerou o instalador; pacote conferido quanto a versão, tratamento Squirrel, chat e endereço padrão; executável empacotado encerrou com código 0 no evento `--squirrel-obsolete`. A instalação completa, criação de atalhos, início normal do aplicativo instalado e login real ainda não foram testados. Sem publicação em Releases. Ver [[Registro-de-Alteracoes]].
+
 ## Distribuição do instalador
 
 Versão publicada em 2026-10-30: [SmartDesk 1.0.0 - Windows x64](https://github.com/LucasLopeszZ/SmartDesk/releases/tag/v1.0.0). Baixar `SmartDesk-1.0.0-Setup.exe` em Assets. Pacote gerado do commit `a9645e76bf32461cc9f0a387803d65239691941a`, ramo `teste`; essa versão não implica publicação do painel web.
@@ -115,3 +121,6 @@ Chat integrado ao servidor por IPC específico e HTTP autenticado, com consulta 
 ## 2026-11-26 — Validação do formulário de login
 
 O formulário do agente deixa de aceitar e-mail ou senha contendo somente espaços e exibe “Preencha e-mail e senha.” sem enviar a tentativa ao servidor. Isso evita uma mensagem de credencial inválida para um preenchimento que, na prática, está vazio. O acesso pela conta salva permanece disponível para quem já concluiu um login online neste computador. Cobertura automatizada em `agente/tests/login.test.js`; ver [[Testes-e-Validacao]] e [[Registro-de-Alteracoes]].
+## Visibilidade de senha — 2026-12-06
+
+O login do agente possui botão de olho para mostrar ou ocultar a senha digitada. É preciso gerar um novo instalador para incluir essa alteração. Ver [[Registro-de-Alteracoes]].

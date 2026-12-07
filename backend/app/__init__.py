@@ -34,6 +34,11 @@ def create_app():
         from app.models import conta_do_token
         return conta_do_token(payload) is not None
 
+    @jwt.token_in_blocklist_loader
+    def token_revogado(header, payload):
+        from app.models import TokenRevogado
+        return db.session.get(TokenRevogado, payload['jti']) is not None
+
     @jwt.token_verification_failed_loader
     def conta_indisponivel(header, payload):
         return {'erro': 'Sessão inválida. Entre novamente.'}, 401
@@ -84,7 +89,7 @@ def create_app():
     def arquivos_frontend(caminho):
         allowed = {'login.html', 'login.js', 'usuario/index.html', 'usuario/app.js',
                    'tecnico/index.html', 'tecnico/app.js', 'shared/api.js',
-                   'shared/chat.js', 'shared/toast.js', 'shared/style.css',
+                   'shared/chat.js', 'shared/toast.js', 'shared/senha.js', 'shared/style.css',
                    'shared/visual.css', 'shared/visual.js', 'shared/img/logo.png',
                    'shared/vendor/fontawesome/css/fontawesome.min.css',
                    'shared/vendor/fontawesome/css/solid.min.css',

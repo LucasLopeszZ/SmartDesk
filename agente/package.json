@@ -1,6 +1,6 @@
 {
   "name": "smartdesk-agente",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "author": "LucasLopeszZ",
   "description": "Agente local do SmartDesk - executa reparos e conversa com a API Python",
   "main": "main.js",
